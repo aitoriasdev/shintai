@@ -28,6 +28,8 @@ export function securityHeaders(scriptHashes: readonly string[]) {
       styleSrc: ["'self'"],
       // Cover art comes resized from our own API (GET /api/covers), so no other image host is needed.
       imgSrc: ["'self'"],
+      // The dyslexia-friendly font (OpenDyslexic) is bundled with the app.
+      fontSrc: ["'self'"],
       connectSrc: ["'self'"],
       manifestSrc: ["'self'"],
       baseUri: ["'none'"],

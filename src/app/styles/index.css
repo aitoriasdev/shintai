@@ -101,6 +101,71 @@
   --on-status: #fefcfa;
 }
 
+/*
+ * High contrast (accessibility menu, or the OS "increase contrast" setting): the same hues, pushed to at least 7:1
+ * (WCAG AAA) for every text token on background / card / muted, and for on-status text on the status fills.
+ * Interactive borders (`input`) reach 7.3:1 and separators use the same colour, so every boundary is visible.
+ *
+ * Dark, measured: foreground ≥ 16.1:1 · muted-foreground ≥ 12.2:1 · primary ≥ 9.6:1 · favorite ≥ 9.2:1
+ * completed ≥ 10.7:1 · score ≥ 10.9:1 · destructive ≥ 8.2:1 · input ≥ 7.3:1 · on-status on fills ≥ 9.7:1
+ */
+:root[data-contrast='more'] {
+  --background: #0d0f16;
+  --card: #15171f;
+  --muted: #1e2129;
+  --border: #a9b1a9;
+  --input: #a9b1a9;
+  --foreground: #ffffff;
+  --muted-foreground: #e4e0d6;
+
+  --primary: #a8d0c9;
+  --primary-foreground: #0d0f16;
+  --favorite: #ffb0a8;
+  --completed: #c4d9b2;
+  --score: #ffcc85;
+  --destructive: #ffa08c;
+  --on-status: #0d0f16;
+}
+
+/*
+ * Light, measured: foreground ≥ 18.3:1 · muted-foreground ≥ 10.4:1 · primary ≥ 8.0:1 · favorite ≥ 9.0:1
+ * completed ≥ 7.8:1 · score ≥ 8.1:1 · destructive ≥ 7.6:1 · input ≥ 6.9:1 · on-status on fills ≥ 8.7:1
+ */
+:root[data-theme='light'][data-contrast='more'] {
+  --background: #ffffff;
+  --card: #ffffff;
+  --muted: #f5eee8;
+  --border: #5c4f48;
+  --input: #5c4f48;
+  --foreground: #000000;
+  --muted-foreground: #3f3530;
+
+  --primary: #1d4e5b;
+  --primary-foreground: #ffffff;
+  --favorite: #7a1c25;
+  --completed: #285236;
+  --score: #6b3b18;
+  --destructive: #8c2617;
+  --on-status: #ffffff;
+}
+
+/* OpenDyslexic (SIL Open Font License, `fonts/open-dyslexic/ofl.txt`). The browser downloads it only once it is used. */
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('./fonts/open-dyslexic/open-dyslexic-regular.woff2') format('woff2');
+  font-weight: 100 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('./fonts/open-dyslexic/open-dyslexic-bold.woff2') format('woff2');
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -138,11 +203,51 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* The same, from the accessibility menu's "Reduce motion" switch. */
+  :root[data-motion='reduce'] *,
+  :root[data-motion='reduce'] ::before,
+  :root[data-motion='reduce'] ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Text size: everything is sized in rem, so scaling the root font size scales the whole interface (1.4.4). */
+  :root[data-text-size='large'] {
+    font-size: 112.5%;
+  }
+
+  :root[data-text-size='larger'] {
+    font-size: 125%;
+  }
+
+  /* High contrast: no translucent wash behind the text. */
+  :root[data-contrast='more'] body {
+    background-image: none;
+  }
+}
+
+/*
+ * Unlayered, so they win over Tailwind's utilities (`font-mono`, `tracking-tight`, `leading-*`).
+ * Text spacing uses WCAG 1.4.12's values: line height 1.5, letters 0.12em, words 0.16em.
+ */
+:root[data-font='dyslexia'] body,
+:root[data-font='dyslexia'] body * {
+  font-family: 'OpenDyslexic', sans-serif;
+}
+
+:root[data-text-spacing='wide'] body * {
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  word-spacing: 0.16em;
 }
 
 @layer components {
-  /* The preferences popover sits under its button; without anchor positioning, under the header's right edge. */
-  .preferences-popover {
+  /* The header popovers sit under their buttons; without anchor positioning, under the header's right edge. */
+  .preferences-popover,
+  .accessibility-popover {
     position: fixed;
     inset: auto;
     top: 4.5rem;
@@ -153,6 +258,13 @@
   @supports (position-anchor: --preferences) {
     .preferences-popover {
       position-anchor: --preferences;
+      top: anchor(bottom);
+      right: anchor(right);
+      margin-top: 0.5rem;
+    }
+
+    .accessibility-popover {
+      position-anchor: --accessibility;
       top: anchor(bottom);
       right: anchor(right);
       margin-top: 0.5rem;

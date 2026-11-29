@@ -18,7 +18,8 @@ test('the app works under its Content Security Policy and Trusted Types', async 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 
-  // Exercise the main flows: details dialog, a library write, the library page, preferences and the backup export.
+  // Exercise the main flows: details dialog, a library write, the library page, preferences, the bundled
+  // dyslexia-friendly font (font-src) and the backup export.
   await page.getByRole('button', { name: 'Celeste', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Celeste' })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -29,6 +30,10 @@ test('the app works under its Content Security Policy and Trusted Types', async 
   await page.getByRole('button', { name: 'Preferences' }).click()
   await page.getByRole('radio', { name: 'Light' }).check()
   await page.getByRole('combobox', { name: 'Language' }).selectOption('es-ES')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Accesibilidad' }).click()
+  await page.getByRole('switch', { name: 'Fuente para dislexia' }).check()
+  await expect.poll(() => page.evaluate(() => document.fonts.check('16px OpenDyslexic'))).toBe(true)
   await page.keyboard.press('Escape')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: /Exportar/ }).click()

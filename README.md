@@ -14,6 +14,7 @@ Installed locally, Shintai runs **only on your machine** and keeps your library 
 - **Library tools**: stats (games, completion rate, favorites, average score), status filters, sorting, accent-insensitive search.
 - **Backups**: export your library as JSON and import it back (merge: newer entries win).
 - **Your language and theme**: British English or Spanish (Spain), and a system, light or dark theme. Both are in **Preferences** in the header and remembered on this computer.
+- **Accessibility settings**: reduce motion, high contrast (7:1 text in both themes, also turned on by the OS "increase contrast" setting), a dyslexia-friendly font (OpenDyslexic), wider text spacing and three text sizes, in the **Accessibility** menu in the header.
 - **Accessible**: targets WCAG 2.1 AA. Fully keyboard operable (`/` focuses search, `Esc` closes dialogs and clears search, arrow keys in radio groups), screen-reader friendly, contrast-checked, responsive down to 320 px, and respects "reduce motion". See [docs/accessibility.md](docs/accessibility.md).
 
 ## Getting started
