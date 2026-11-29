@@ -4,14 +4,30 @@ Shintai targets **WCAG 2.1 level AA**. Every page and the game dialog are checke
 
 ## How it is verified
 
-| Layer          | What runs                                                                                                                                                                                                                                                                                                                                    | Where                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Automated scan | [axe-core](https://github.com/dequelabs/axe-core) with the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `best-practice` rules, on Discover, the library (default and filtered), the details dialog, the open preferences panel, a 320 px viewport, every page in the light theme and the Spanish interface. Any violation fails the build. | `*.e2e.ts` via `src/shared/lib/testing/expect-accessible.ts` |
-| Keyboard       | Skip link, `/` shortcut, Escape, dialog focus containment and restoration, arrow keys in radio groups, focus moved to the page heading on navigation                                                                                                                                                                                         | Component specs (`*.spec.tsx`) and `*.e2e.ts`                |
-| Semantics      | Accessible names and roles are asserted with role-based queries (`getByRole(…, { name })`) throughout the test suite                                                                                                                                                                                                                         | All specs                                                    |
-| Contrast       | Token ratios measured and documented in `src/app/styles/index.css`                                                                                                                                                                                                                                                                           | Manual, see table below                                      |
+| Layer          | What runs                                                                                                                                                                                                                                                                                                                                                                                                                                                | Where                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Automated scan | [axe-core](https://github.com/dequelabs/axe-core) with the `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `best-practice` rules, on Discover, the library (default and filtered), the details dialog, the open preferences and accessibility panels, a 320 px viewport, every page in the light theme, high contrast in both themes, the largest text with wide spacing and the dyslexia font, and the Spanish interface. Any violation fails the build. | `*.e2e.ts` via `src/shared/lib/testing/expect-accessible.ts` |
+| Keyboard       | Skip link, `/` shortcut, Escape, dialog focus containment and restoration, arrow keys in radio groups, focus moved to the page heading on navigation                                                                                                                                                                                                                                                                                                     | Component specs (`*.spec.tsx`) and `*.e2e.ts`                |
+| Semantics      | Accessible names and roles are asserted with role-based queries (`getByRole(…, { name })`) throughout the test suite                                                                                                                                                                                                                                                                                                                                     | All specs                                                    |
+| Contrast       | Token ratios measured and documented in `src/app/styles/index.css`                                                                                                                                                                                                                                                                                                                                                                                       | Manual, see table below                                      |
 
 Automated tools catch only part of all issues. Before a release, also do a manual pass with a screen reader (NVDA + Firefox, or VoiceOver + Safari) and at 200 % zoom.
+
+## User controls
+
+The **Accessibility** button in the header (`src/widgets/app-header/ui/accessibility-menu.tsx`) opens a panel with these settings. They are saved in `localStorage` (`shintai.accessibility`) and applied as `data-*` attributes on `<html>` by the inline script in `index.html` before the first paint, so there is no flash on load. **Reset to defaults** turns them all off and announces it.
+
+| Control                | Effect                                                                                                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reduce motion          | `data-motion="reduce"`: CSS transitions and animations stop, and Motion's animations too (`MotionConfig reducedMotion="always"`). The OS `prefers-reduced-motion` setting already does this. |
+| High contrast          | `data-contrast="more"`: every text token at 7:1 or more (AAA) in both themes, solid borders, no background wash. The OS "increase contrast" setting (`prefers-contrast: more`) turns it on.  |
+| Dyslexia-friendly font | `data-font="dyslexia"`: all text in OpenDyslexic (bundled WOFF2, SIL Open Font License; downloaded only when turned on).                                                                     |
+| Wider text spacing     | `data-text-spacing="wide"`: line height 1.5, letter spacing 0.12em and word spacing 0.16em, the values of 1.4.12 Text Spacing.                                                               |
+| Text size              | Default, Large (112.5 %) or Larger (125 %) root font size. Everything is sized in `rem`, so the whole interface scales (1.4.4).                                                              |
+
+When the operating system already asks for reduced motion or more contrast, that switch shows as on and locked, with "On, because your device asks for it" as its description, instead of a switch that would seem to do nothing.
+
+The switches are native checkboxes with `role="switch"` (`src/shared/ui/native-switch.tsx`), named by their label and described by their hint; in forced-colours mode (Windows High Contrast) the native checkbox is shown. The text sizes are a radio group. At 320 px wide, the header puts the search and the tabs on their own rows and is sticky only from the `sm` breakpoint up, so even the largest text with wide spacing does not scroll sideways (1.4.10).
 
 ## Color contrast
 
@@ -46,6 +62,16 @@ Both themes are measured. The tokens and their ratios are also recorded in `src/
 | Focus outline (accent) on background                                                                                                | 5.2:1                    | 3:1 (1.4.11) |
 
 Text on solid status fills uses the `on-status` token (kachi-iro in the dark theme, paper in the light one), never a fixed colour.
+
+### High contrast (both themes)
+
+| Pair                                                    | Dark     | Light    | Required  |
+| ------------------------------------------------------- | -------- | -------- | --------- |
+| Text on background / card / muted                       | ≥ 16.1:1 | ≥ 18.3:1 | 7:1 (AAA) |
+| Muted text on surfaces                                  | ≥ 12.2:1 | ≥ 10.4:1 | 7:1 (AAA) |
+| Accent, favourite, completed, score, danger on surfaces | ≥ 8.2:1  | ≥ 7.6:1  | 7:1 (AAA) |
+| `on-status` / `primary-foreground` on their solid fills | ≥ 9.7:1  | ≥ 8.7:1  | 7:1 (AAA) |
+| Control borders and separators (`input`, `border`)      | ≥ 7.3:1  | ≥ 6.9:1  | 3:1       |
 
 ## Audit (November 2026)
 
@@ -91,6 +117,7 @@ A code review of the full PR stack found three more accessibility issues. All ar
 - Announce asynchronous results with `announce()`. Report failures with `showError()`. Global live regions must live outside the app root, which dialogs make inert.
 - When an interaction can remove the focused element, move focus somewhere sensible (see `useFocusRecovery` in the game grid).
 - Every new page or dialog gets an `expectAccessible(page)` check in its `*.e2e.ts`.
-- New colours get a value in **both** themes (`@theme` for dark, `:root[data-theme='light']` for light), each measured and added to the tables above.
+- New colours get a value in **both** themes (`@theme` for dark, `:root[data-theme='light']` for light) **and** in high contrast (`:root[data-contrast='more']` and `:root[data-theme='light'][data-contrast='more']`, 7:1 for text), each measured and added to the tables above.
+- Size text and spacing in `rem`, so the text-size setting scales them. Don't fix heights on text containers, so wider text spacing can't clip text.
 - Every string the UI shows or announces lives in `src/shared/i18n/messages/`. `<html lang>` follows the chosen language (3.1.1); text that stays English whatever the language (Wikipedia content) carries `lang="en"` (3.1.2).
 - Language names are written in their own language and carry their own `lang`, so people can find theirs from any UI language.

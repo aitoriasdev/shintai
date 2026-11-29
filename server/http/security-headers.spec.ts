@@ -37,6 +37,7 @@ describe('security headers', () => {
       expect(csp).not.toContain('unsafe-inline')
       // Covers come resized from our own API, so images are same-origin only.
       expect(csp).toContain("img-src 'self';")
+      expect(csp).toContain("font-src 'self';")
       expect(res.headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin')
       expect(res.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin')
       expect(res.headers.get('X-Frame-Options')).toBe('DENY')

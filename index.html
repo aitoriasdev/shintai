@@ -11,16 +11,19 @@
     />
     <title>Shintai</title>
     <script>
-      // Applies the saved theme and language before the first paint (no flash of the wrong theme).
-      // Keep in sync with src/widgets/app-header/model/theme-store.ts and src/shared/i18n/i18n-store.ts.
+      // Applies the saved theme, language and accessibility settings before the first paint (no flash of the wrong
+      // theme or text size). Keep in sync with src/widgets/app-header/model/theme-store.ts,
+      // src/shared/i18n/i18n-store.ts and src/widgets/app-header/model/accessibility-store.ts.
       ;(function () {
         var theme = null
         var locale = null
+        var accessibility = null
         try {
           theme = localStorage.getItem('shintai.theme')
           locale = localStorage.getItem('shintai.locale')
+          accessibility = JSON.parse(localStorage.getItem('shintai.accessibility') || 'null')
         } catch (error) {
-          console.warn('Could not read the saved theme and language; using the defaults.', error)
+          console.warn('Could not read the saved theme, language or accessibility settings; using the defaults.', error)
         }
         if (theme !== 'light' && theme !== 'dark') {
           theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
@@ -38,6 +41,14 @@
         document.documentElement.dataset.theme = theme
         document.documentElement.style.colorScheme = theme
         document.documentElement.lang = locale
+
+        var a11y = accessibility && typeof accessibility === 'object' ? accessibility : {}
+        var root = document.documentElement
+        if (a11y.reduceMotion === true) root.setAttribute('data-motion', 'reduce')
+        if (a11y.highContrast === true || matchMedia('(prefers-contrast: more)').matches) root.setAttribute('data-contrast', 'more')
+        if (a11y.textSize === 'large' || a11y.textSize === 'larger') root.setAttribute('data-text-size', a11y.textSize)
+        if (a11y.dyslexiaFont === true) root.setAttribute('data-font', 'dyslexia')
+        if (a11y.textSpacing === true) root.setAttribute('data-text-spacing', 'wide')
       })()
     </script>
   </head>
