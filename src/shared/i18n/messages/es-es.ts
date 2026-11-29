@@ -17,6 +17,7 @@ export const esES: Messages = {
     loading: 'Cargando',
     close: 'Cerrar',
     dismiss: 'Descartar',
+    cancel: 'Cancelar',
   },
   header: {
     nav: 'Principal',
@@ -249,7 +250,11 @@ export const esES: Messages = {
   details: {
     addToLibrary: 'Añadir a la biblioteca',
     removeFromLibrary: 'Quitar de la biblioteca',
-    confirmRemove: (title) => `¿Quitar «${title}» de tu biblioteca? Se perderán su puntuación y su estado.`,
+    confirmRemove: {
+      title: (title) => `¿Quitar «${title}» de tu biblioteca?`,
+      description: 'Se perderán su puntuación y su estado.',
+      action: 'Quitar',
+    },
     clear: 'Borrar',
     clearTarget: 'puntuación',
     loading: 'Cargando detalles',

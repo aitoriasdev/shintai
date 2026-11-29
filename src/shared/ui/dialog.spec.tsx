@@ -85,3 +85,34 @@ it('opens as a full-height drawer along the end edge', async () => {
     })
     .toEqual([Math.round(drawer.element().parentElement!.getBoundingClientRect().right), 0, window.innerHeight, true])
 })
+
+it('stacks: a dialog opened from another makes it inert, takes Escape, and gives focus back to it', async () => {
+  const onCloseDetails = vi.fn()
+  const onCloseConfirm = vi.fn()
+  const nested = (confirmOpen: boolean) => (
+    <Dialog open onClose={onCloseDetails} labelledBy="details-title">
+      <h2 id="details-title">Game details</h2>
+      <button type="button">Remove</button>
+      <Dialog open={confirmOpen} onClose={onCloseConfirm} labelledBy="confirm-title" role="alertdialog" placement="alert">
+        <h2 id="confirm-title">Remove it?</h2>
+      </Dialog>
+    </Dialog>
+  )
+  const screen = await renderWithProviders(nested(false))
+  const details = screen.getByRole('dialog', { name: 'Game details' })
+  await details.getByRole('button', { name: 'Remove' }).click()
+
+  await screen.rerender(nested(true))
+  const confirm = screen.getByRole('alertdialog', { name: 'Remove it?' })
+  await expect.element(confirm).toHaveFocus()
+  expect(details.element().parentElement!.inert).toBe(true)
+
+  await userEvent.keyboard('{Escape}')
+  expect(onCloseConfirm).toHaveBeenCalledOnce()
+  expect(onCloseDetails).not.toHaveBeenCalled()
+
+  await screen.rerender(nested(false))
+  await expect.element(details.getByRole('button', { name: 'Remove' })).toHaveFocus()
+  expect(details.element().parentElement!.inert).toBe(false)
+  expect(appRoot.inert).toBe(true)
+})

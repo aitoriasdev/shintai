@@ -26,8 +26,12 @@ test('filters, searches and removes library games', async ({ page }) => {
   await expect(page.getByRole('listitem')).toHaveCount(1)
 
   await page.getByRole('button', { name: 'Hades', exact: true }).click()
-  page.once('dialog', (confirm) => confirm.accept())
   await page.getByRole('dialog').getByRole('button', { name: 'Remove from library' }).click()
+  const confirm = page.getByRole('alertdialog', { name: 'Remove “Hades” from your library?' })
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  await expectAccessible(page)
+  await confirm.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Add to library' })).toBeFocused()
   await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Clear search' }).click()

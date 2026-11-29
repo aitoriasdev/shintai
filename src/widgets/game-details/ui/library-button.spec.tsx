@@ -1,5 +1,6 @@
 import type { LibraryEntry } from '@contracts/library'
 import { afterEach, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { makeEntry, makeGame } from '@/shared/lib/testing/fixtures'
 import { fakeApi } from '@/shared/lib/testing/fake-api'
 import { renderWithProviders } from '@/shared/lib/testing/render-with-providers'
@@ -32,17 +33,26 @@ it('adds a game to the library', async () => {
   expect(calls).toContain('PUT /api/library/Q1')
 })
 
-it('removes a game only after confirmation', async () => {
+it('asks in its own dialog before removing a game, with focus on Cancel', async () => {
   const calls = serve([makeEntry()])
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
-  const screen = await renderWithProviders(<LibraryButton game={makeGame()} />)
+  const screen = await renderWithProviders(<LibraryButton game={makeGame({ title: 'Celeste' })} />)
   const button = screen.getByRole('button', { name: 'Remove from library' })
 
   await button.click()
+  const confirm = screen.getByRole('alertdialog', { name: 'Remove “Celeste” from your library?' })
+  await expect.element(confirm).toHaveAccessibleDescription('Its score and status will be lost.')
+  await expect.element(confirm.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(confirm).not.toBeInTheDocument()
+  await expect.element(button).toHaveFocus()
+
+  await button.click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('alertdialog')).not.toBeInTheDocument()
   expect(calls).not.toContain('DELETE /api/library/Q1')
 
   await button.click()
-  await expect.element(screen.getByRole('button', { name: 'Add to library' })).toBeVisible()
-  expect(confirm).toHaveBeenCalledTimes(2)
+  await screen.getByRole('alertdialog').getByRole('button', { name: 'Remove' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Add to library' })).toHaveFocus()
   expect(calls).toContain('DELETE /api/library/Q1')
 })
