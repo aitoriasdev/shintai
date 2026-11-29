@@ -52,7 +52,9 @@ export function GameCover({ title, src, className, eager = false, priority = fal
           <ImageOff className="size-10" strokeWidth={1.5} aria-hidden="true" />
         </div>
       )}
-      {showImage && status === 'loading' && <div className="absolute inset-0 animate-pulse bg-muted motion-reduce:animate-none" aria-hidden="true" />}
+      {showImage && status === 'loading' && (
+        <div className="absolute inset-0 animate-pulse bg-muted motion-reduce:animate-none" aria-hidden="true" />
+      )}
     </div>
   )
 }

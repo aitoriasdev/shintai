@@ -1,4 +1,11 @@
-import { PROBLEM_CONTENT_TYPE, PROBLEM_TYPE_BASE, PROBLEM_TYPES, type Problem, type ProblemFieldError, type ProblemSlug } from '@contracts/problem'
+import {
+  PROBLEM_CONTENT_TYPE,
+  PROBLEM_TYPE_BASE,
+  PROBLEM_TYPES,
+  type Problem,
+  type ProblemFieldError,
+  type ProblemSlug,
+} from '@contracts/problem'
 import type { Context } from 'hono'
 import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
@@ -26,7 +33,11 @@ export class ProblemError extends Error {
   }
 }
 
-export function typedProblem(slug: ProblemSlug, instance: string, options: { detail?: string; errors?: ProblemFieldError[] } = {}): Problem {
+export function typedProblem(
+  slug: ProblemSlug,
+  instance: string,
+  options: { detail?: string; errors?: ProblemFieldError[] } = {},
+): Problem {
   const { status, title } = PROBLEM_TYPES[slug]
   return { type: PROBLEM_TYPE_BASE + slug, status, title, instance, ...options }
 }

@@ -17,7 +17,11 @@ const game: GameSummary = {
 function setup(enableTestRoutes = false) {
   const app = createApp(createTestContainer({ config: { enableTestRoutes } }).container)
   const json = (method: string, path: string, body?: unknown) =>
-    app.request(path, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
+    app.request(path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
   return { app, json }
 }
 
@@ -49,7 +53,11 @@ describe('/api/library', () => {
     const mismatched = await json('PUT', '/api/library/Q2', { game })
     expect(await mismatched.json()).toMatchObject({ status: 400, errors: [{ pointer: '#/game/id' }] })
 
-    const malformed = await app.request('/api/library/Q1', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{nope' })
+    const malformed = await app.request('/api/library/Q1', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{nope',
+    })
     expect(malformed.status).toBe(400)
     expect(await malformed.json()).toMatchObject({ type: `${PROBLEM_TYPE_BASE}malformed-json` })
   })

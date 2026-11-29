@@ -23,7 +23,12 @@ interface GameCardProps {
 export const GameCard = memo(function GameCard({ game, onOpen, badges, actions, priority = false }: GameCardProps) {
   const { t } = useI18n()
   // The year reads the same in every language; Wikipedia's description is English-only, so it is a fallback.
-  const meta = game.year !== null ? { text: String(game.year) } : game.description ? { text: game.description, lang: 'en' } : { text: t.game.videoGame }
+  const meta =
+    game.year !== null
+      ? { text: String(game.year) }
+      : game.description
+        ? { text: game.description, lang: 'en' }
+        : { text: t.game.videoGame }
 
   return (
     <m.article

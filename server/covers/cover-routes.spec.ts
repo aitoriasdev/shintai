@@ -8,7 +8,9 @@ const SRC = 'https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.p
 const coverUrl = (src: string, w: number | string) => `/api/covers?src=${encodeURIComponent(src)}&w=${w}`
 
 async function png(width: number, height: number) {
-  return sharp({ create: { width, height, channels: 3, background: '#86aba5' } }).png().toBuffer()
+  return sharp({ create: { width, height, channels: 3, background: '#86aba5' } })
+    .png()
+    .toBuffer()
 }
 
 function setup(upstream: (url: string, init?: RequestInit) => Response | Promise<Response>) {

@@ -1,7 +1,7 @@
 {
   "name": "shintai",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors magenta,cyan \"yarn dev:api\" \"yarn dev:web\"",
@@ -12,12 +12,14 @@
     "start": "yarn build && yarn serve",
     "serve": "tsx --tsconfig tsconfig.server.json server/main.ts",
     "typecheck": "tsc -b",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "lint": "oxlint && steiger ./src",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "openapi": "tsx --tsconfig tsconfig.server.json server/openapi/write-openapi-document.ts",
-    "check": "yarn typecheck && yarn lint && yarn test && yarn test:e2e"
+    "check": "yarn format:check && yarn typecheck && yarn lint && yarn test && yarn test:e2e"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -45,6 +47,7 @@
     "@vitest/browser-playwright": "^5.1.2",
     "concurrently": "^10.0.7",
     "esbuild": "^0.28.2",
+    "oxfmt": "0.80.0",
     "oxlint": "^1.95.0",
     "playwright": "^1.65.1",
     "playwright-core": "^1.65.1",
@@ -56,13 +59,13 @@
     "vitest": "^5.1.2",
     "vitest-browser-react": "^2.3.0"
   },
-  "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba",
-  "engines": {
-    "node": ">=24"
-  },
   "dependenciesMeta": {
     "esbuild": {
       "built": false
     }
-  }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "yarn@4.19.0+sha512.2cb9e5a36f7f11f2bc6ff444830d87368d419e0d83b6a0fb6077d3e6fed0f476c9514dff4ba4d84b049bd34ef32954e550f264ad2fbbfebcba6c89e869530bba"
 }

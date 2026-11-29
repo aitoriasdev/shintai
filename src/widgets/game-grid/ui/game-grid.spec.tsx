@@ -57,7 +57,7 @@ it('moves focus to the next card when the focused card is removed (2.4.3)', asyn
 
 it('falls back to the page heading when the grid disappears while focused', async () => {
   vi.spyOn(window, 'fetch').mockImplementation(fakeApi(() => Response.json([])))
-  const page = (games: typeof celeste[] | null) => (
+  const page = (games: (typeof celeste)[] | null) => (
     <main>
       <h1 tabIndex={-1}>My library</h1>
       {games && <GameGrid label="Results" games={games} onOpen={vi.fn()} />}

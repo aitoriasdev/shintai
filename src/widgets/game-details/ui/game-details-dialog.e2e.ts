@@ -21,7 +21,9 @@ test('opens from the keyboard, contains focus and restores it on close (2.1.1, 2
   // Tabbing through every control never leaves the dialog: the page behind it is inert.
   for (let i = 0; i < 20; i++) {
     await page.keyboard.press('Tab')
-    const insideDialog = await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]') || document.activeElement === document.body)
+    const insideDialog = await page.evaluate(
+      () => !!document.activeElement?.closest('[role="dialog"]') || document.activeElement === document.body,
+    )
     expect(insideDialog).toBe(true)
   }
 

@@ -12,11 +12,16 @@ export function libraryRoutes(container: DependencyContainer) {
     .get('/', (c) => c.json(library().list()))
     .put('/:gameId', async (c) => {
       const { game, patch } = await parseJson(c, upsertEntrySchema)
-      if (game.id !== c.req.param('gameId')) throw new ProblemError('validation-failed', { detail: 'game.id: Does not match the URL', errors: [{ pointer: '#/game/id', detail: 'Does not match the URL' }] })
+      if (game.id !== c.req.param('gameId'))
+        throw new ProblemError('validation-failed', {
+          detail: 'game.id: Does not match the URL',
+          errors: [{ pointer: '#/game/id', detail: 'Does not match the URL' }],
+        })
       return c.json(library().upsert(game, patch))
     })
     .delete('/:gameId', (c) => {
-      if (!library().remove(c.req.param('gameId'))) throw new ProblemError('entry-not-found', { detail: `${c.req.param('gameId')} is not in the library` })
+      if (!library().remove(c.req.param('gameId')))
+        throw new ProblemError('entry-not-found', { detail: `${c.req.param('gameId')} is not in the library` })
       return c.body(null, 204)
     })
     .get('/backup', (c) => {

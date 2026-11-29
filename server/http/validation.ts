@@ -9,7 +9,9 @@ function jsonPointer(path: PropertyKey[]): string {
 
 function fail(error: z.ZodError, location: 'body' | 'query'): never {
   const errors = error.issues.map((issue) =>
-    location === 'body' ? { pointer: jsonPointer(issue.path), detail: issue.message } : { parameter: String(issue.path[0] ?? ''), detail: issue.message },
+    location === 'body'
+      ? { pointer: jsonPointer(issue.path), detail: issue.message }
+      : { parameter: String(issue.path[0] ?? ''), detail: issue.message },
   )
   const detail = error.issues.map((i) => `${i.path.join('.') || location}: ${i.message}`).join('; ')
   throw new ProblemError('validation-failed', { detail, errors })

@@ -6,10 +6,7 @@ import { LibraryStats } from './library-stats'
 
 afterEach(() => setLocale('en-GB'))
 
-const entries = () => [
-  makeEntry({ score: 9, completed: true, favorite: true }),
-  makeEntry({ game: makeGame({ id: 'Q2' }), score: 6 }),
-]
+const entries = () => [makeEntry({ score: 9, completed: true, favorite: true }), makeEntry({ game: makeGame({ id: 'Q2' }), score: 6 })]
 
 it('renders the library summary', async () => {
   const screen = await render(<LibraryStats entries={entries()} />)

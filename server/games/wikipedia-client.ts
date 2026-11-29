@@ -84,22 +84,19 @@ export class WikipediaClient {
 
   /** With empty text it browses the catalogue by relevance, surfacing notable games first. */
   async searchGames(params: { text: string; year?: number | null; offset?: number }): Promise<GameSearchPage> {
-    const data = await this.getJson<{ continue?: { gsroffset?: number }; query?: { pages?: WikiPage[] } }>(
-      WIKIPEDIA_API,
-      {
-        ...BASE_PARAMS,
-        generator: 'search',
-        gsrsearch: buildSearchQuery(params.text, params.year),
-        gsrlimit: SEARCH_PAGE_SIZE,
-        gsroffset: params.offset || undefined,
-        prop: 'pageimages|description|pageprops',
-        ppprop: 'wikibase_item',
-        piprop: 'thumbnail',
-        pithumbsize: 400,
-        pilicense: 'any',
-        pilimit: SEARCH_PAGE_SIZE,
-      },
-    )
+    const data = await this.getJson<{ continue?: { gsroffset?: number }; query?: { pages?: WikiPage[] } }>(WIKIPEDIA_API, {
+      ...BASE_PARAMS,
+      generator: 'search',
+      gsrsearch: buildSearchQuery(params.text, params.year),
+      gsrlimit: SEARCH_PAGE_SIZE,
+      gsroffset: params.offset || undefined,
+      prop: 'pageimages|description|pageprops',
+      ppprop: 'wikibase_item',
+      piprop: 'thumbnail',
+      pithumbsize: 400,
+      pilicense: 'any',
+      pilimit: SEARCH_PAGE_SIZE,
+    })
     return {
       games: sortByRank(data.query?.pages ?? []).map(toGameSummary),
       nextOffset: data.continue?.gsroffset ?? null,

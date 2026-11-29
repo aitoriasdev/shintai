@@ -1,8 +1,8 @@
 ---
 name: review-pr
-description: "Comprehensive PR review using the specialized review agents in .claude/agents (code, tests, comments, errors, types, simplify). Use before opening or merging a pull request."
-argument-hint: "[review-aspects]"
-allowed-tools: ["Bash", "Glob", "Grep", "Read", "Agent"]
+description: 'Comprehensive PR review using the specialized review agents in .claude/agents (code, tests, comments, errors, types, simplify). Use before opening or merging a pull request.'
+argument-hint: '[review-aspects]'
+allowed-tools: ['Bash', 'Glob', 'Grep', 'Read', 'Agent']
 ---
 
 <!-- Adapted for Shintai from Anthropic's pr-review-toolkit plugin (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0): skill layout, Shintai scope and usage. -->
@@ -69,22 +69,28 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 7. **Provide Action Plan**
 
    Organize findings:
+
    ```markdown
    # PR Review Summary
 
    ## Critical Issues (X found)
+
    - [agent-name]: Issue description [file:line]
 
    ## Important Issues (X found)
+
    - [agent-name]: Issue description [file:line]
 
    ## Suggestions (X found)
+
    - [agent-name]: Suggestion [file:line]
 
    ## Strengths
+
    - What's well-done in this PR
 
    ## Recommended Action
+
    1. Fix critical issues first
    2. Address important issues
    3. Consider suggestions
@@ -94,11 +100,13 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 ## Usage Examples:
 
 **Full review (default):**
+
 ```
 /review-pr
 ```
 
 **Specific aspects:**
+
 ```
 /review-pr tests errors
 # Reviews only test coverage and error handling
@@ -111,6 +119,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 ```
 
 **Parallel review:**
+
 ```
 /review-pr all parallel
 # Launches all agents in parallel
@@ -119,31 +128,37 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 ## Agent Descriptions:
 
 **comment-analyzer**:
+
 - Verifies comment accuracy vs code
 - Identifies comment rot
 - Checks documentation completeness
 
 **pr-test-analyzer**:
+
 - Reviews behavioral test coverage
 - Identifies critical gaps
 - Evaluates test quality
 
 **silent-failure-hunter**:
+
 - Finds silent failures
 - Reviews catch blocks
 - Checks error logging
 
 **type-design-analyzer**:
+
 - Analyzes type encapsulation
 - Reviews invariant expression
 - Rates type design quality
 
 **code-reviewer**:
+
 - Checks CLAUDE.md compliance
 - Detects bugs and issues
 - Reviews general code quality
 
 **code-simplifier**:
+
 - Simplifies complex code
 - Improves clarity and readability
 - Applies project standards
@@ -160,6 +175,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 ## Workflow Integration:
 
 **Before committing:**
+
 ```
 1. Write code
 2. Run: /review-pr code errors
@@ -168,6 +184,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 ```
 
 **Before creating PR:**
+
 ```
 1. Stage all changes
 2. Run: /review-pr all
@@ -177,6 +194,7 @@ Run a comprehensive pull request review using multiple specialized agents, each 
 ```
 
 **After PR feedback:**
+
 ```
 1. Make requested changes
 2. Run targeted reviews based on feedback

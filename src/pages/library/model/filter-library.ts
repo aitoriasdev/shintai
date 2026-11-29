@@ -29,7 +29,11 @@ const comparators: Record<SortKey, (a: LibraryEntry, b: LibraryEntry) => number>
 }
 
 function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim()
 }
 
 export function filterLibrary(entries: LibraryEntry[], { text, status, sort }: LibraryFilters): LibraryEntry[] {
