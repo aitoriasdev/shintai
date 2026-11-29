@@ -135,6 +135,8 @@ export const enGB = {
   errors: {
     saveFailed: 'Could not save your change, so it was undone. Is the Shintai API running?',
     offline: 'Could not reach the Shintai API. Is it running?',
+    /** The hosted demo's firewall limits how often one visitor can call the API (README, "Protecting the demo"). */
+    rateLimited: 'Too many requests in a short time. Wait a minute and try again.',
     unexpected: 'Something went wrong in Shintai. Reload the page and try again.',
     /** One message per RFC 9457 problem type the API sends (see docs/api/problems.md). */
     problems: {

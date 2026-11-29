@@ -128,6 +128,16 @@ To deploy your own copy:
 2. Under **Environment Variables**, add `ENABLE_EXPERIMENTAL_COREPACK` = `1` (Production and Preview), so Vercel installs with the Yarn version in `packageManager` instead of Yarn 1.
 3. Deploy. Every push to `main` deploys to production, and every pull request gets a preview URL. Vercel Authentication's **Standard Protection** keeps previews behind a Vercel login, while the production domain stays public.
 
+### Protecting the demo
+
+The demo's API is public, anonymous and read-only, so the risk is volume: a script hammering `/api/games/*` costs function time and spends Shintai's share of Wikipedia's API. Vercel Firewall stops that at the edge, before the function runs, with no code or CSP changes. Set it up in the project's **Firewall** tab:
+
+1. **Rate limit** (Rules → New rule): if *Request Path* starts with `/api/games`, rate-limit by IP, for example 60 requests per 60 seconds, with the action **Too Many Requests (429)**. The UI shows a "wait a minute" message for a 429 (`describeError`), because the API itself never sends one.
+2. **Bot Protection** (Rules → Managed rulesets): turn it on in **Log** mode, check the Firewall logs for false positives, then switch it to **Challenge**.
+3. **IP blocking** (Rules → IP Blocking): only for a specific abuser seen in the logs.
+
+Vercel BotID isn't used: it targets bots that mimic people on high-value actions (sign-ups, checkouts), it runs inside the function instead of at the edge, its client injects a script that the app's Trusted Types policy (`trusted-types 'none'`) blocks, and it would reject every direct API call, including Scalar's "Try it" on the API reference.
+
 ## Conventions
 
 - **File names are always kebab-case** (enforced by `unicorn/filename-case`).
