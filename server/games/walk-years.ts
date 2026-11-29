@@ -14,6 +14,11 @@ export interface YearWalk {
   maxBatch: (yearIndex: number) => number
   /** Searches any of these years from `offset`, reporting each game's year categories. */
   search: (years: readonly YearKey[], offset: number, limit: number) => Promise<CatalogPage>
+  /**
+   * Whether a game found under a year belongs there. A game is in the category of every year it had a release in
+   * (Deltarune: 2018, 2021, 2025, 2026), but the walk lists it once, under its first release year.
+   */
+  belongsTo: (game: GameSummary, year: YearKey) => boolean
   /** Upper bound on searches per page; a page that hits it is returned short, with a cursor to continue. */
   maxRequests?: number
 }
@@ -25,7 +30,7 @@ export interface YearWalk {
  * walk first tries several years in one search: when the whole batch fits in one response, it groups the games by
  * year locally. A batch with more games than that falls back to one year at a time from there on.
  */
-export async function walkYears({ sequence, start, pageSize, maxBatch, search, maxRequests = 8 }: YearWalk) {
+export async function walkYears({ sequence, start, pageSize, maxBatch, search, belongsTo, maxRequests = 8 }: YearWalk) {
   const games: GameSummary[] = []
   let { yearIndex, offset } = start
   let requests = 0
@@ -39,7 +44,7 @@ export async function walkYears({ sequence, start, pageSize, maxBatch, search, m
       requests++
       const page = await search(years, 0, YEAR_BATCH_LIMIT)
       if (page.nextOffset === null) {
-        const groups = groupByYear(page, years)
+        const groups = groupByYear(page, years, belongsTo)
         for (const [i, group] of groups.entries()) {
           const take = Math.min(group.length, pageSize - games.length)
           games.push(...group.slice(0, take))
@@ -52,8 +57,9 @@ export async function walkYears({ sequence, start, pageSize, maxBatch, search, m
     }
 
     requests++
-    const page = await search([sequence[yearIndex]], offset, pageSize - games.length)
-    games.push(...page.games)
+    const year = sequence[yearIndex]
+    const page = await search([year], offset, pageSize - games.length)
+    games.push(...page.games.filter((game) => belongsTo(game, year)))
     if (page.nextOffset !== null) {
       offset = page.nextOffset
     } else {
@@ -65,13 +71,13 @@ export async function walkYears({ sequence, start, pageSize, maxBatch, search, m
   return { games, next: yearIndex < sequence.length ? { yearIndex, offset } : null }
 }
 
-/** Each game goes to the first of `years` (in walk order) it is a category member of, keeping the search rank. */
-function groupByYear(page: CatalogPage, years: readonly YearKey[]): GameSummary[][] {
+/** Each game goes to the year of `years` it belongs to, keeping the search rank; games of other years are dropped. */
+function groupByYear(page: CatalogPage, years: readonly YearKey[], belongsTo: YearWalk['belongsTo']): GameSummary[][] {
   const names = years.map(yearCategory)
   const groups = years.map((): GameSummary[] => [])
   for (const game of page.games) {
     const categories = page.categoriesOf.get(game.id) ?? []
-    const index = names.findIndex((name) => categories.includes(name))
+    const index = years.findIndex((year, i) => categories.includes(names[i]) && belongsTo(game, year))
     if (index >= 0) groups[index].push(game)
   }
   return groups
