@@ -5,7 +5,10 @@ import { renderWithProviders } from '@/shared/lib/testing/render-with-providers'
 import { makeGame, problemResponse } from '@/shared/lib/testing/fixtures'
 import { DiscoverPage } from './discover-page'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  window.location.hash = ''
+})
 
 function recordSearches() {
   const searches: string[] = []
@@ -123,4 +126,17 @@ it('keeps loaded games when the next page fails, and retries just that page', as
   await alert.getByRole('button', { name: 'Try again' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Hades' })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Celeste' })).toBeVisible()
+})
+
+it('opens with the sort and filters in the URL, and writes changes back to it', async () => {
+  window.location.hash = 'discover?sort=oldest&platform=snes'
+  const searches = recordSearches()
+  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+
+  await expect.element(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('oldest')
+  await expect.element(screen.getByRole('button', { name: 'Remove filter: Platform: Super Nintendo' })).toBeVisible()
+  expect(searches[0]).toBe('?sort=oldest&platform=snes')
+
+  await screen.getByRole('combobox', { name: 'Sort by' }).selectOptions('Title, A to Z')
+  expect(window.location.hash).toBe('#discover?sort=title-asc&platform=snes')
 })
