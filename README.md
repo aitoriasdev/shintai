@@ -34,13 +34,13 @@ For development, with hot reload for both the UI and the API:
 yarn dev        # UI: http://localhost:5173 (proxies /api to the API on :4321)
 ```
 
-In VS Code, install the recommended extensions when prompted (`.vscode/extensions.json`): Oxc (oxlint fixes on save), Tailwind CSS IntelliSense (also inside `cn(…)`), Vitest, Playwright, EditorConfig and GitHub Actions. `.vscode/settings.json` uses the project's TypeScript and keeps build output out of search. Other editors pick up the whitespace rules from `.editorconfig`.
+In VS Code, install the recommended extensions when prompted (`.vscode/extensions.json`): Oxc (oxfmt formatting and oxlint fixes on save), Tailwind CSS IntelliSense (also inside `cn(…)`), Vitest, Playwright, EditorConfig and GitHub Actions. `.vscode/settings.json` uses the project's TypeScript and keeps build output out of search. Other editors pick up the whitespace rules from `.editorconfig`.
 
 ### Configuration
 
-| Variable          | Default            | Purpose                       |
-| ----------------- | ------------------ | ----------------------------- |
-| `SHINTAI_PORT`    | `4321`             | API (and production UI) port  |
+| Variable          | Default             | Purpose                      |
+| ----------------- | ------------------- | ---------------------------- |
+| `SHINTAI_PORT`    | `4321`              | API (and production UI) port |
 | `SHINTAI_DB_PATH` | `./data/shintai.db` | SQLite database file         |
 
 The server only binds to `127.0.0.1`, so it is never reachable from other machines. It also rejects requests that other websites could send from your browser while it runs: non-loopback `Host` headers (DNS rebinding), cross-site writes (CSRF) and non-JSON request bodies.
@@ -49,19 +49,20 @@ Every response carries security headers (`server/http/security-headers.ts`): a s
 
 ## Scripts
 
-| Script            | What it does                                                           |
-| ----------------- | ---------------------------------------------------------------------- |
-| `yarn dev`        | API (`tsx watch`) + Vite dev server                                    |
-| `yarn start`      | Production build, then serve UI + API from one process                 |
-| `yarn build:vercel` | Builds the hosted demo into `.vercel/output` (see [Hosted demo](#hosted-demo-vercel)) |
-| `yarn typecheck`  | `tsc -b` for the app, the server and the tooling configs               |
-| `yarn lint`       | oxlint (incl. kebab-case file names, import cycles) + Steiger (FSD)    |
-| `yarn test`       | Vitest: component specs in real Chromium + server/contract specs in Node |
-| `yarn test:e2e`   | Playwright end-to-end flows plus axe WCAG 2.1 AA scans, against the built app and in-memory SQLite |
-| `yarn openapi`    | Regenerates `docs/api/openapi.json` from the Zod contracts (a test fails if it is out of date) |
-| `yarn check`      | All of the above                                                       |
+| Script              | What it does                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `yarn dev`          | API (`tsx watch`) + Vite dev server                                                                |
+| `yarn start`        | Production build, then serve UI + API from one process                                             |
+| `yarn build:vercel` | Builds the hosted demo into `.vercel/output` (see [Hosted demo](#hosted-demo-vercel))              |
+| `yarn typecheck`    | `tsc -b` for the app, the server and the tooling configs                                           |
+| `yarn format`       | oxfmt: formats every file (`yarn format:check` only checks, as CI does)                            |
+| `yarn lint`         | oxlint (incl. kebab-case file names, import cycles) + Steiger (FSD)                                |
+| `yarn test`         | Vitest: component specs in real Chromium + server/contract specs in Node                           |
+| `yarn test:e2e`     | Playwright end-to-end flows plus axe WCAG 2.1 AA scans, against the built app and in-memory SQLite |
+| `yarn openapi`      | Regenerates `docs/api/openapi.json` from the Zod contracts (a test fails if it is out of date)     |
+| `yarn check`        | All of the above                                                                                   |
 
-GitHub Actions runs the same four checks on every pull request (`.github/workflows/ci.yml`), and `main` accepts a pull request only when all of them pass.
+GitHub Actions runs the same five checks on every pull request (`.github/workflows/ci.yml`), and `main` accepts a pull request only when all of them pass.
 
 ## Architecture
 
@@ -83,30 +84,30 @@ src/         React UI, organized with Feature-Sliced Design
 - `demo/`: the hosted demo's container and app (catalogue only) and its Vercel function entry point.
 - All request input is validated with the zod schemas from `contracts/`.
 
-| Endpoint                              | Description                               |
-| ------------------------------------- | ----------------------------------------- |
-| `GET /api/health`                     | Liveness check                            |
-| `GET /api/covers?src=&w=`             | A cover from Wikimedia, resized to 240 or 480 px wide, as WebP |
-| `GET /api/games/search?q=&year=&offset=` | Search or browse the catalog           |
-| `GET /api/games/:pageId/details?qid=` | Article intro + Wikidata facts (cached)   |
-| `GET /api/library`                    | All library entries                       |
-| `PUT /api/library/:gameId`            | Add a game and/or patch score/flags       |
-| `DELETE /api/library/:gameId`         | Remove a game                             |
-| `GET /api/library/backup`             | Download a JSON backup                    |
-| `POST /api/library/backup`            | Merge a JSON backup                       |
-| `GET /api/openapi.json`               | This API as an OpenAPI 3.1 document       |
+| Endpoint                                 | Description                                                    |
+| ---------------------------------------- | -------------------------------------------------------------- |
+| `GET /api/health`                        | Liveness check                                                 |
+| `GET /api/covers?src=&w=`                | A cover from Wikimedia, resized to 240 or 480 px wide, as WebP |
+| `GET /api/games/search?q=&year=&offset=` | Search or browse the catalog                                   |
+| `GET /api/games/:pageId/details?qid=`    | Article intro + Wikidata facts (cached)                        |
+| `GET /api/library`                       | All library entries                                            |
+| `PUT /api/library/:gameId`               | Add a game and/or patch score/flags                            |
+| `DELETE /api/library/:gameId`            | Remove a game                                                  |
+| `GET /api/library/backup`                | Download a JSON backup                                         |
+| `POST /api/library/backup`               | Merge a JSON backup                                            |
+| `GET /api/openapi.json`                  | This API as an OpenAPI 3.1 document                            |
 
 Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details (`application/problem+json`); each `type` links to its section in [docs/api/problems.md](docs/api/problems.md). The API reference is published with [Scalar](https://scalar.com) from `scalar.config.json`, `docs/api/` and the generated `docs/api/openapi.json`.
 
 ### UI (Feature-Sliced Design)
 
-| Layer       | Contents                                                                       |
-| ----------- | ------------------------------------------------------------------------------ |
-| `app/`      | entrypoint, providers, hash routing, global styles                             |
-| `pages/`    | `discover`, `library` (plus library-only filters, stats and backup actions)    |
-| `widgets/`  | `app-header` (incl. preferences: theme and language), `game-grid`, `game-details` (incl. score picker, library button) |
-| `features/` | `search-games`, `toggle-favorite`, `toggle-completed`                          |
-| `entities/` | `game` (API, card, cover), `library` (API or browser store, ordered optimistic mutations, badges) |
+| Layer       | Contents                                                                                                                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`      | entrypoint, providers, hash routing, global styles                                                                                                                                                                    |
+| `pages/`    | `discover`, `library` (plus library-only filters, stats and backup actions)                                                                                                                                           |
+| `widgets/`  | `app-header` (incl. preferences: theme and language), `game-grid`, `game-details` (incl. score picker, library button)                                                                                                |
+| `features/` | `search-games`, `toggle-favorite`, `toggle-completed`                                                                                                                                                                 |
+| `entities/` | `game` (API, card, cover), `library` (API or browser store, ordered optimistic mutations, badges)                                                                                                                     |
 | `shared/`   | API client (RFC 9457 errors), deployment config (`IS_DEMO`), `i18n` (typed en-GB/es-ES catalogues, `Intl` formatting), hooks, accessible UI primitives (dialog, skip link, live announcer, error toast), test helpers |
 
 Translations are plain typed objects: `messages/en-gb.ts` is the source and `es-es.ts` must match its shape, so a missing string is a type error. Numbers and plurals use `Intl`. Server state is handled by TanStack Query with optimistic updates; animations use Motion (`LazyMotion`, with its animation features loaded after the first paint); the library page and the details dialog are split into their own chunks (`React.lazy`) and prefetched when the browser is idle; styling is Tailwind CSS v4 with [shadcn/ui](https://ui.shadcn.com) components in `src/shared/ui/` and a palette of traditional Japanese colours; icons are Lucide.

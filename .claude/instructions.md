@@ -4,7 +4,7 @@ Working rules for this repository. `README.md` has the overview, the architectur
 
 ## Before you commit
 
-Run `yarn check`. It runs `yarn typecheck`, `yarn lint` (oxlint + Steiger), `yarn test` (Vitest) and `yarn test:e2e` (Playwright with axe).
+Run `yarn check`. It runs `yarn format:check` (oxfmt), `yarn typecheck`, `yarn lint` (oxlint + Steiger), `yarn test` (Vitest) and `yarn test:e2e` (Playwright with axe).
 
 Never skip a failing check, never commit with `--no-verify`, and never relax a lint rule or delete a test to get a green run. Report what fails instead.
 
@@ -30,6 +30,10 @@ Never skip a failing check, never commit with `--no-verify`, and never relax a l
   - `src/` never imports `server/`, `zod` or `node:*`, and imports `@contracts/*` with `import type` only. Playwright files (`*.e2e.ts`, `src/shared/lib/testing/`) are exempt, because they run in Node.
   - `server/` never imports `src/`, and imports contracts through `@contracts/*`.
   - `contracts/` imports neither `src/` nor `server/`, nor `node:*`; between contracts, it uses relative imports.
+
+### Formatting
+
+oxfmt formats every file (`.oxfmtrc.json`: 140 columns, single quotes, no semicolons). Run `yarn format` before committing, or let VS Code format on save (the Oxc extension). `yarn format:check` fails CI on an unformatted file. Don't hand-align code against it; files that must keep their own format go in `ignorePatterns` (the generated `docs/api/openapi.json`, and `.yarnrc.yml`, which Yarn rewrites).
 
 ### File names and imports
 
@@ -70,6 +74,7 @@ The app targets **WCAG 2.1 AA**. Follow the conventions in `docs/accessibility.m
   - non-JSON request bodies
 
   Don't weaken it.
+
 - Every response gets the security headers from `server/http/security-headers.ts` (strict CSP with Trusted Types, COOP/CORP `same-origin`, `Permissions-Policy`). Never add `'unsafe-inline'`, `'unsafe-eval'` or a wildcard source. Inline scripts in `index.html` are allowed by a hash the server computes at startup, so editing them needs no policy change. A new external origin (images, API calls) needs its directive updated; `security-headers.e2e.ts` fails on any CSP or Trusted Types violation.
 - Validate every request with the Zod schemas from `contracts/`.
 - Every error response is RFC 9457 Problem Details (`application/problem+json`). Throw `ProblemError` with a type from `PROBLEM_TYPES` in `contracts/problem.ts`; see the `error-messages` skill.
@@ -79,7 +84,7 @@ The app targets **WCAG 2.1 AA**. Follow the conventions in `docs/accessibility.m
 - Branch from `main`. Use Conventional Commits: `feat`, `fix`, `refactor`, `test`, `docs`, `build`, `ci`, `chore` (Dependabot uses `build(deps):` and `ci(deps):`).
 - **`main` is protected** by the "Protect main" ruleset:
   - Every change goes through a pull request and is **squash-merged** (linear history, signed commits).
-  - A PR can merge only after CodeQL has scanned it (`.github/workflows/codeql.yml`) and the four CI checks have passed: `Typecheck`, `Lint`, `Test` and `E2E` (`.github/workflows/ci.yml`, the same commands as `yarn check`). The branch must also be up to date with `main`.
+  - A PR can merge only after CodeQL has scanned it (`.github/workflows/codeql.yml`) and the five CI checks have passed: `Format`, `Typecheck`, `Lint`, `Test` and `E2E` (`.github/workflows/ci.yml`, the same commands as `yarn check`). The branch must also be up to date with `main`.
   - If you add a script to `yarn check`, add a matching job to `ci.yml` and to the ruleset's required checks.
   - Force pushes and deleting `main` are blocked.
 - **One PR per feature or concern.** Dependent work goes in a stacked series, each PR based on the previous branch and passing `yarn check` on its own. After squash-merging the bottom PR, rebase the rest of the stack onto `main`:
@@ -89,6 +94,7 @@ The app targets **WCAG 2.1 AA**. Follow the conventions in `docs/accessibility.m
   ```
 
   Then force-push with `--force-with-lease`.
+
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ### Labels
@@ -125,12 +131,12 @@ Also add these when they apply, whatever the type:
 
 `CLAUDE.md` imports this file, so every Claude Code session loads these rules.
 
-| Skill (`.claude/skills/`) | Use it…                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| `fix`                     | for lint, type or FSD errors, and before committing                           |
-| `error-messages`          | when adding or changing an error the user can see                             |
-| `frontend-design`         | when building or reshaping UI (its "In Shintai" section comes first)          |
-| `review-pr`               | before opening or merging a PR; runs the agents below                         |
+| Skill (`.claude/skills/`) | Use it…                                                              |
+| ------------------------- | -------------------------------------------------------------------- |
+| `fix`                     | for lint, type or FSD errors, and before committing                  |
+| `error-messages`          | when adding or changing an error the user can see                    |
+| `frontend-design`         | when building or reshaping UI (its "In Shintai" section comes first) |
+| `review-pr`               | before opening or merging a PR; runs the agents below                |
 
 The review agents in `.claude/agents/` (`code-reviewer`, `pr-test-analyzer`, `silent-failure-hunter`, `type-design-analyzer`, `comment-analyzer`, `code-simplifier`) come from Anthropic's pr-review-toolkit and are adapted to this project. For a bug-focused review, use the built-in `/code-review`.
 
