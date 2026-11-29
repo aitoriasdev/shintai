@@ -19,19 +19,17 @@ import { useDiscoverUrlState } from '../lib/use-discover-url-state'
 import { useSkipEmptyPages } from '../lib/use-skip-empty-pages'
 
 interface DiscoverPageProps {
-  /** Debounced search text from the header. */
-  query: string
   onOpen: (game: GameSummary) => void
 }
 
-export function DiscoverPage({ query, onOpen }: DiscoverPageProps) {
+export function DiscoverPage({ onOpen }: DiscoverPageProps) {
   const { t } = useI18n()
-  // Sort and filters live in the URL hash (`#discover?sort=newest&platform=switch`): bookmarkable, shareable, and
-  // undone by the back button.
-  const [{ sort, filters }, setDiscover] = useDiscoverUrlState()
-  const setSort = (next: GameSort) => setDiscover({ sort: next, filters })
-  const setFilters = (next: CatalogFilters) => setDiscover({ sort, filters: next })
-  const text = query.trim()
+  // Search, sort and filters live in the URL hash (`#discover?q=zelda&sort=newest&platform=switch`): bookmarkable,
+  // shareable, and undone by the back button. The header's search field writes `q` (`useDiscoverSearch`).
+  const [discover, setDiscover] = useDiscoverUrlState()
+  const { query: text, sort, filters } = discover
+  const setSort = (next: GameSort) => setDiscover({ ...discover, sort: next })
+  const setFilters = (next: CatalogFilters) => setDiscover({ ...discover, filters: next })
   const search = useInfiniteQuery(gameQueries.search({ text, sort, ...filters }))
 
   // Wikipedia pagination can repeat a page across offsets: keep the first occurrence.

@@ -2,9 +2,9 @@ import type { GameSummary } from '@contracts/game'
 import { Suspense, useCallback, useRef, useState } from 'react'
 import { useLibraryEntries } from '@/entities/library/api/library-queries'
 import { SearchField } from '@/features/search-games/ui/search-field'
+import { useDiscoverSearch } from '@/pages/discover/lib/use-discover-search'
 import { DiscoverPage } from '@/pages/discover/ui/discover-page'
 import { useI18n } from '@/shared/i18n/use-i18n'
-import { useDebouncedValue } from '@/shared/lib/use-debounced-value'
 import { useFocusHeadingOnChange } from '@/shared/lib/use-focus-heading-on-change'
 import { useHasBeenTruthy } from '@/shared/lib/use-has-been-truthy'
 import { useWhenIdle } from '@/shared/lib/use-when-idle'
@@ -20,10 +20,11 @@ const MAIN_ID = 'main'
 
 export function App() {
   const { t } = useI18n()
-  const [view, setView] = useHashView()
-  const [search, setSearch] = useState({ discover: '', library: '' })
+  const [view, setView, hrefs] = useHashView()
+  // Discover's search lives in the URL (`#discover?q=zelda`); the library's filters games already in the browser.
+  const [discoverSearch, setDiscoverSearch] = useDiscoverSearch(view === 'discover')
+  const [librarySearch, setLibrarySearch] = useState('')
   const [selected, setSelected] = useState<GameSummary | null>(null)
-  const discoverQuery = useDebouncedValue(search.discover, 350)
   const libraryCount = useLibraryEntries().data?.length
   const mainRef = useRef<HTMLElement>(null)
   useFocusHeadingOnChange(view, mainRef)
@@ -40,22 +41,23 @@ export function App() {
       <AppHeader
         view={view}
         onViewChange={setView}
+        hrefs={hrefs}
         libraryCount={libraryCount}
         search={
           <SearchField
             key={view}
-            value={search[view]}
-            onChange={(value) => setSearch((current) => ({ ...current, [view]: value }))}
+            value={view === 'discover' ? discoverSearch : librarySearch}
+            onChange={view === 'discover' ? setDiscoverSearch : setLibrarySearch}
             label={view === 'discover' ? t.header.searchAll : t.header.searchLibrary}
           />
         }
       />
       <main id={MAIN_ID} ref={mainRef} tabIndex={-1} className="mx-auto max-w-7xl px-4 py-6 focus:outline-none sm:px-6 sm:py-8">
         {view === 'discover' ? (
-          <DiscoverPage query={discoverQuery} onOpen={setSelected} />
+          <DiscoverPage onOpen={setSelected} />
         ) : (
           <Suspense fallback={<Spinner label={t.library.loading} />}>
-            <LibraryPage query={search.library} onOpen={setSelected} onBrowse={browse} />
+            <LibraryPage query={librarySearch} onOpen={setSelected} onBrowse={browse} />
           </Suspense>
         )}
       </main>

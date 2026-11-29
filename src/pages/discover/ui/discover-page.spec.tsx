@@ -25,7 +25,7 @@ function recordSearches() {
 
 it('opens with the most notable games, and sorts them', async () => {
   const searches = recordSearches()
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('heading', { name: 'Notable games' })).toBeVisible()
   await expect.element(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('relevance')
 
@@ -35,13 +35,14 @@ it('opens with the most notable games, and sorts them', async () => {
 
 it('calls relevance "best match" while searching', async () => {
   recordSearches()
-  const screen = await renderWithProviders(<DiscoverPage query="zelda" onOpen={vi.fn()} />)
+  window.location.hash = 'discover?q=zelda'
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('option', { name: 'Best match' })).toBeInTheDocument()
 })
 
 it('filters in a drawer, shows the filters in use as chips, and removes them', async () => {
   const searches = recordSearches()
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
 
   await screen.getByRole('button', { name: 'Filters' }).click()
   const drawer = screen.getByRole('dialog', { name: 'Filter games' })
@@ -64,7 +65,7 @@ it('filters in a drawer, shows the filters in use as chips, and removes them', a
 
 it('discards drawer changes closed without "Show games"', async () => {
   const searches = recordSearches()
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   await screen.getByRole('button', { name: 'Filters' }).click()
   await screen.getByRole('combobox', { name: 'Genre' }).selectOptions('Platformer')
   await userEvent.keyboard('{Escape}')
@@ -84,7 +85,7 @@ it('keeps loading past empty pages of the year sorts', async () => {
         : Response.json({ games: [], nextCursor: '9.0' })
     }),
   )
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('heading', { name: 'Pong' })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'No games found' })).not.toBeInTheDocument()
 })
@@ -93,7 +94,8 @@ it('shows an empty state when nothing matches', async () => {
   vi.spyOn(window, 'fetch').mockImplementation(
     fakeApi(({ url }) => Response.json(url.pathname === '/api/library' ? [] : { games: [], nextCursor: null })),
   )
-  const screen = await renderWithProviders(<DiscoverPage query="zzzz" onOpen={vi.fn()} />)
+  window.location.hash = 'discover?q=zzzz'
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('heading', { name: 'No games found' })).toBeVisible()
 })
 
@@ -101,7 +103,7 @@ it('shows the API error with a retry', async () => {
   vi.spyOn(window, 'fetch').mockImplementation(
     fakeApi(({ url }) => (url.pathname === '/api/library' ? Response.json([]) : problemResponse('upstream-unavailable'))),
   )
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   await expect.element(screen.getByText('Wikipedia is unavailable right now. Try again in a moment.')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Try again' })).toBeVisible()
 })
@@ -117,7 +119,7 @@ it('keeps loaded games when the next page fails, and retries just that page', as
     }),
   )
 
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
   const alert = screen.getByRole('alert')
   await expect.element(alert.getByText('Could not load more games', { exact: false })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Celeste' })).toBeVisible()
@@ -128,15 +130,16 @@ it('keeps loaded games when the next page fails, and retries just that page', as
   await expect.element(screen.getByRole('heading', { name: 'Celeste' })).toBeVisible()
 })
 
-it('opens with the sort and filters in the URL, and writes changes back to it', async () => {
-  window.location.hash = 'discover?sort=oldest&platform=snes'
+it('opens with the search, sort and filters in the URL, and writes changes back to it', async () => {
+  window.location.hash = 'discover?q=mario&sort=oldest&platform=snes'
   const searches = recordSearches()
-  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  const screen = await renderWithProviders(<DiscoverPage onOpen={vi.fn()} />)
 
   await expect.element(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('oldest')
   await expect.element(screen.getByRole('button', { name: 'Remove filter: Platform: Super Nintendo' })).toBeVisible()
-  expect(searches[0]).toBe('?sort=oldest&platform=snes')
+  await expect.element(screen.getByRole('heading', { level: 1, name: 'Results for “mario”' })).toBeVisible()
+  expect(searches[0]).toBe('?q=mario&sort=oldest&platform=snes')
 
   await screen.getByRole('combobox', { name: 'Sort by' }).selectOptions('Title, A to Z')
-  expect(window.location.hash).toBe('#discover?sort=title-asc&platform=snes')
+  expect(window.location.hash).toBe('#discover?q=mario&sort=title-asc&platform=snes')
 })
