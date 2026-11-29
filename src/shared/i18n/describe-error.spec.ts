@@ -25,6 +25,13 @@ it('treats an error that is not a problem as unreachable, not as a Wikipedia out
   expect(describeError(new ApiError(502, null), enGB)).toBe('Could not reach the Shintai API. Is it running?')
 })
 
+it("asks the visitor to wait when the demo's firewall rate-limits them, instead of calling the API unreachable", () => {
+  // Vercel Firewall answers 429 with its own body, not a problem.
+  const error = new ApiError(429, null)
+  expect(describeError(error, enGB)).toBe('Too many requests in a short time. Wait a minute and try again.')
+  expect(describeError(error, esES)).toBe('Demasiadas peticiones en poco tiempo. Espera un minuto e inténtalo de nuevo.')
+})
+
 it('words each known problem type in the UI language', async () => {
   const error = await apiError(problemResponse('upstream-unavailable'))
   expect(describeError(error, enGB)).toBe('Wikipedia is unavailable right now. Try again in a moment.')

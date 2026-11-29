@@ -148,6 +148,7 @@ export const esES: Messages = {
   errors: {
     saveFailed: 'No se pudo guardar el cambio, así que se ha deshecho. ¿Está en marcha la API de Shintai?',
     offline: 'No se pudo conectar con la API de Shintai. ¿Está en marcha?',
+    rateLimited: 'Demasiadas peticiones en poco tiempo. Espera un minuto e inténtalo de nuevo.',
     unexpected: 'Algo ha fallado en Shintai. Recarga la página e inténtalo de nuevo.',
     problems: {
       'validation-failed': 'Algunos de los datos enviados a Shintai no son válidos.',
