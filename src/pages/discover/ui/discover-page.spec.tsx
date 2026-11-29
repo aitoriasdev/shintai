@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { fakeApi } from '@/shared/lib/testing/fake-api'
 import { renderWithProviders } from '@/shared/lib/testing/render-with-providers'
 import { makeGame, problemResponse } from '@/shared/lib/testing/fixtures'
@@ -6,27 +7,83 @@ import { DiscoverPage } from './discover-page'
 
 afterEach(() => vi.restoreAllMocks())
 
-it('browses notable games and filters by year', async () => {
+function recordSearches() {
   const searches: string[] = []
   vi.spyOn(window, 'fetch').mockImplementation(
     fakeApi(({ url }) => {
-      if (url.pathname === '/api/games/search') {
-        searches.push(url.search)
-        const year = url.searchParams.get('year')
-        return Response.json({ games: [makeGame({ title: year ? `Game of ${year}` : 'Celeste' })], nextCursor: null })
-      }
-      return Response.json([])
+      if (url.pathname !== '/api/games/search') return Response.json([])
+      searches.push(url.search)
+      const year = url.searchParams.get('year')
+      return Response.json({ games: [makeGame({ title: year ? `Game of ${year}` : 'Celeste' })], nextCursor: null })
     }),
   )
+  return searches
+}
 
+it('opens with the most notable games, and sorts them', async () => {
+  const searches = recordSearches()
   const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('heading', { name: 'Notable games' })).toBeVisible()
-  await expect.element(screen.getByRole('heading', { name: 'Celeste' })).toBeVisible()
+  await expect.element(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('relevance')
 
-  await screen.getByRole('combobox', { name: 'Release year' }).selectOptions('1998')
+  await screen.getByRole('combobox', { name: 'Sort by' }).selectOptions('Newest first')
+  await expect.poll(() => searches).toEqual(['', '?sort=newest'])
+})
+
+it('calls relevance "best match" while searching', async () => {
+  recordSearches()
+  const screen = await renderWithProviders(<DiscoverPage query="zelda" onOpen={vi.fn()} />)
+  await expect.element(screen.getByRole('option', { name: 'Best match' })).toBeInTheDocument()
+})
+
+it('filters in a drawer, shows the filters in use as chips, and removes them', async () => {
+  const searches = recordSearches()
+  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+
+  await screen.getByRole('button', { name: 'Filters' }).click()
+  const drawer = screen.getByRole('dialog', { name: 'Filter games' })
+  await drawer.getByRole('combobox', { name: 'Release year' }).selectOptions('1998')
+  await drawer.getByRole('combobox', { name: 'Platform' }).selectOptions('Nintendo 64')
+  await expect
+    .element(drawer.getByRole('combobox', { name: 'Publisher' }))
+    .toHaveAccessibleDescription('Includes publishers in any region.')
+  expect(searches).toEqual(['']) // nothing reloads while the drawer is open
+  await drawer.getByRole('button', { name: 'Show games' }).click()
+
+  await expect.element(screen.getByRole('heading', { name: 'Filtered games' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Filters (2 active)' })).toHaveFocus()
+  expect(searches.at(-1)).toBe('?year=1998&platform=n64')
+
+  await screen.getByRole('button', { name: 'Remove filter: Platform: Nintendo 64' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Notable games of 1998' })).toBeVisible()
-  await expect.element(screen.getByRole('heading', { name: 'Game of 1998' })).toBeVisible()
-  expect(searches).toEqual(['', '?year=1998'])
+  await expect.element(screen.getByRole('button', { name: 'Remove filter: Release year: 1998' })).toHaveFocus()
+})
+
+it('discards drawer changes closed without "Show games"', async () => {
+  const searches = recordSearches()
+  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  await screen.getByRole('button', { name: 'Filters' }).click()
+  await screen.getByRole('combobox', { name: 'Genre' }).selectOptions('Platformer')
+  await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Filters' }).click()
+  await expect.element(screen.getByRole('combobox', { name: 'Genre' })).toHaveValue('')
+  expect(searches).toEqual([''])
+})
+
+it('keeps loading past empty pages of the year sorts', async () => {
+  vi.spyOn(window, 'fetch').mockImplementation(
+    fakeApi(({ url }) => {
+      if (url.pathname !== '/api/games/search') return Response.json([])
+      return url.searchParams.get('cursor') === '9.0'
+        ? Response.json({ games: [makeGame({ title: 'Pong' })], nextCursor: null })
+        : Response.json({ games: [], nextCursor: '9.0' })
+    }),
+  )
+  const screen = await renderWithProviders(<DiscoverPage query="" onOpen={vi.fn()} />)
+  await expect.element(screen.getByRole('heading', { name: 'Pong' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'No games found' })).not.toBeInTheDocument()
 })
 
 it('shows an empty state when nothing matches', async () => {

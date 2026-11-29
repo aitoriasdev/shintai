@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { makeGame } from '@/shared/lib/testing/fixtures'
+import { NO_CATALOG_FILTERS } from '../model/game-search-params'
 import { fetchGameDetails, searchGames } from './game-api'
 
 afterEach(() => vi.restoreAllMocks())
@@ -9,11 +10,11 @@ function lastUrl(mock: ReturnType<typeof vi.spyOn>) {
   return url.pathname + url.search
 }
 
-it('searchGames sends text, year and cursor', async () => {
+it('searchGames sends the text, sort, filters and cursor, leaving defaults out', async () => {
   const fetchMock = vi.spyOn(window, 'fetch').mockImplementation(async () => Response.json({ games: [], nextCursor: null }))
-  await searchGames({ text: 'zelda', year: 1998, cursor: '24' })
-  expect(lastUrl(fetchMock)).toBe('/api/games/search?q=zelda&year=1998&cursor=24')
-  await searchGames({ text: '', year: null, cursor: null })
+  await searchGames({ text: 'zelda', sort: 'newest', year: 1998, platform: 'n64', genre: 'rpg', publisher: 'nintendo' }, '3.24')
+  expect(lastUrl(fetchMock)).toBe('/api/games/search?q=zelda&sort=newest&year=1998&platform=n64&genre=rpg&publisher=nintendo&cursor=3.24')
+  await searchGames({ text: '', sort: 'relevance', ...NO_CATALOG_FILTERS }, null)
   expect(lastUrl(fetchMock)).toBe('/api/games/search')
 })
 
