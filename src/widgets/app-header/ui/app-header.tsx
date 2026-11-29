@@ -10,6 +10,8 @@ import { PreferencesMenu } from './preferences-menu'
 interface AppHeaderProps {
   view: AppView
   onViewChange: (view: AppView) => void
+  /** Where each view's link leads (Discover keeps its search, sort and filters). */
+  hrefs: Record<AppView, string>
   libraryCount: number | undefined
   /** Search control for the current view. */
   search: ReactNode
@@ -20,7 +22,7 @@ const TABS = [
   { view: 'library', icon: Library },
 ] as const
 
-export function AppHeader({ view, onViewChange, libraryCount, search }: AppHeaderProps) {
+export function AppHeader({ view, onViewChange, hrefs, libraryCount, search }: AppHeaderProps) {
   const { t } = useI18n()
 
   return (
@@ -29,7 +31,7 @@ export function AppHeader({ view, onViewChange, libraryCount, search }: AppHeade
     // (or of a desktop zoomed to 400 %). The DOM keeps the desktop order, which is also the focus order.
     <header className="relative z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl sm:sticky sm:top-0">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-        <a href="#discover" className="flex min-w-0 items-center gap-2" onClick={() => onViewChange('discover')}>
+        <a href={hrefs.discover} className="flex min-w-0 items-center gap-2" onClick={() => onViewChange('discover')}>
           <img src="/favicon.svg" alt="" className="size-8" aria-hidden="true" />
           <span className="text-lg font-bold tracking-tight text-foreground">Shintai</span>
         </a>
@@ -38,7 +40,7 @@ export function AppHeader({ view, onViewChange, libraryCount, search }: AppHeade
           {TABS.map(({ view: tab, icon: Icon }) => (
             <a
               key={tab}
-              href={`#${tab}`}
+              href={hrefs[tab]}
               aria-current={view === tab ? 'page' : undefined}
               onClick={() => onViewChange(tab)}
               className={cn(
