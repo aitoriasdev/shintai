@@ -132,7 +132,7 @@ To deploy your own copy:
 
 The demo's API is public, anonymous and read-only, so the risk is volume: a script hammering `/api/games/*` costs function time and spends Shintai's share of Wikipedia's API. Vercel Firewall stops that at the edge, before the function runs, with no code or CSP changes. Set it up in the project's **Firewall** tab:
 
-1. **Rate limit** (Rules → New rule): if *Request Path* starts with `/api/games`, rate-limit by IP, for example 60 requests per 60 seconds, with the action **Too Many Requests (429)**. The UI shows a "wait a minute" message for a 429 (`describeError`), because the API itself never sends one.
+1. **Rate limit** (Rules → New rule): if _Request Path_ starts with `/api/games`, rate-limit by IP, for example 60 requests per 60 seconds, with the action **Too Many Requests (429)**. The UI shows a "wait a minute" message for a 429 (`describeError`), because the API itself never sends one.
 2. **Bot Protection** (Rules → Managed rulesets): turn it on in **Log** mode, check the Firewall logs for false positives, then switch it to **Challenge**.
 3. **IP blocking** (Rules → IP Blocking): only for a specific abuser seen in the logs.
 
