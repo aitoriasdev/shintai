@@ -68,3 +68,20 @@ it('closes on Escape and restores the page', async () => {
   )
   expect(appRoot.hasAttribute('inert')).toBe(false)
 })
+
+it('opens as a full-height drawer along the end edge', async () => {
+  const screen = await renderWithProviders(
+    <Dialog open onClose={vi.fn()} labelledBy="drawer-title" placement="end">
+      <h2 id="drawer-title">Filters</h2>
+    </Dialog>,
+  )
+  const drawer = screen.getByRole('dialog', { name: 'Filters' })
+  await expect.element(drawer).toHaveFocus()
+  await expect
+    .poll(() => {
+      const box = drawer.element().getBoundingClientRect()
+      const overlay = drawer.element().parentElement!.getBoundingClientRect()
+      return [Math.round(box.right), Math.round(box.top), Math.round(box.height), box.left > overlay.left]
+    })
+    .toEqual([Math.round(drawer.element().parentElement!.getBoundingClientRect().right), 0, window.innerHeight, true])
+})

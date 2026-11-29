@@ -1,9 +1,15 @@
 import type { GameDetails, GameSearchPage, GameSummary } from '@contracts/game'
 import { apiRequest } from '@/shared/api/api-client'
+import { DEFAULT_GAME_SORT, type GameSearchParams } from '../model/game-search-params'
 
-export function searchGames(params: { text: string; year: number | null; cursor: string | null }, signal?: AbortSignal) {
+/** One catalogue page. Parameters at their defaults are left out of the URL. */
+export function searchGames(
+  { text, sort, year, platform, genre, publisher }: GameSearchParams,
+  cursor: string | null,
+  signal?: AbortSignal,
+) {
   return apiRequest<GameSearchPage>('/api/games/search', {
-    params: { q: params.text, year: params.year, cursor: params.cursor },
+    params: { q: text, sort: sort === DEFAULT_GAME_SORT ? null : sort, year, platform, genre, publisher, cursor },
     signal,
   })
 }
