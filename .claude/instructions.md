@@ -33,7 +33,7 @@ Never skip a failing check, never commit with `--no-verify`, and never relax a l
 
 ### Formatting
 
-oxfmt formats every file (`.oxfmtrc.json`: 140 columns, single quotes, no semicolons). Run `yarn format` before committing, or let VS Code format on save (the Oxc extension). `yarn format:check` fails CI on an unformatted file. Don't hand-align code against it; files that must keep their own format go in `ignorePatterns` (the generated `docs/api/openapi.json`, and `.yarnrc.yml`, which Yarn rewrites).
+oxfmt formats every file (`.oxfmtrc.json`: 140 columns, single quotes, no semicolons). Run `yarn format` before committing, or let VS Code format on save (the Oxc extension). `yarn format:check` fails CI on an unformatted file. Don't hand-align code against it; files that must keep their own format go in `ignorePatterns` (the generated `docs/api/openapi.json`, and `.yarnrc.yml`, which Yarn rewrites). A commit that only reformats goes in `.git-blame-ignore-revs` (its squash-merge SHA), so `git blame` skips it; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once for local blame.
 
 ### File names and imports
 
