@@ -118,11 +118,11 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "Title to search for. Empty: the most notable games.",
+            "description": "Title to search for. Empty: the whole catalogue. Together with every filter it must stay within Wikipedia’s 300-character search limit.",
             "schema": {
               "default": "",
               "type": "string",
-              "maxLength": 200
+              "maxLength": 100
             }
           },
           {
@@ -137,15 +137,152 @@
             }
           },
           {
-            "name": "offset",
+            "name": "sort",
             "in": "query",
             "required": false,
-            "description": "Position of the first result, from `nextOffset` of the previous page.",
+            "description": "`relevance` (default): most notable games, or best matches, first. `title-asc` / `title-desc`: by title. `newest` / `oldest`: by release year (Wikipedia’s year categories, newest including upcoming games), most notable first within a year; games without a year category are left out.",
             "schema": {
-              "default": 0,
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9999
+              "default": "relevance",
+              "type": "string",
+              "enum": [
+                "relevance",
+                "title-asc",
+                "title-desc",
+                "newest",
+                "oldest"
+              ]
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "description": "Only games released on this platform.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "windows",
+                "macos",
+                "linux",
+                "ps5",
+                "ps4",
+                "ps3",
+                "ps2",
+                "ps1",
+                "psp",
+                "ps-vita",
+                "xbox-series",
+                "xbox-one",
+                "xbox-360",
+                "xbox",
+                "switch-2",
+                "switch",
+                "wii-u",
+                "wii",
+                "3ds",
+                "ds",
+                "gamecube",
+                "n64",
+                "snes",
+                "nes",
+                "gba",
+                "game-boy",
+                "genesis",
+                "dreamcast",
+                "arcade",
+                "ios",
+                "android",
+                "browser",
+                "dos",
+                "amiga",
+                "c64",
+                "zx-spectrum"
+              ]
+            }
+          },
+          {
+            "name": "genre",
+            "in": "query",
+            "required": false,
+            "description": "Only games of this genre, subgenres included.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "action-adventure",
+                "action-rpg",
+                "adventure",
+                "battle-royale",
+                "beat-em-up",
+                "fighting",
+                "fps",
+                "jrpg",
+                "metroidvania",
+                "mmorpg",
+                "open-world",
+                "party",
+                "platformer",
+                "point-and-click",
+                "puzzle",
+                "racing",
+                "rhythm",
+                "roguelike",
+                "rpg",
+                "rts",
+                "shoot-em-up",
+                "simulation",
+                "soulslike",
+                "sports",
+                "stealth",
+                "strategy",
+                "survival",
+                "survival-horror",
+                "tactical-rpg",
+                "third-person-shooter",
+                "turn-based-strategy",
+                "visual-novel"
+              ]
+            }
+          },
+          {
+            "name": "publisher",
+            "in": "query",
+            "required": false,
+            "description": "Only games this company published, in any region.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "activision",
+                "annapurna",
+                "atari",
+                "bandai-namco",
+                "bethesda",
+                "capcom",
+                "devolver",
+                "ea",
+                "focus",
+                "koei-tecmo",
+                "konami",
+                "microsoft",
+                "nintendo",
+                "paradox",
+                "sega",
+                "sony",
+                "square-enix",
+                "take-two",
+                "team17",
+                "thq",
+                "ubisoft"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "`nextCursor` of the previous page, with the same parameters.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,4}(\\.\\d{1,4})?$"
             }
           }
         ],
@@ -770,22 +907,16 @@
               "$ref": "#/components/schemas/GameSummary"
             }
           },
-          "nextOffset": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
         "required": [
           "games",
-          "nextOffset"
+          "nextCursor"
         ]
       },
       "LibraryEntry": {

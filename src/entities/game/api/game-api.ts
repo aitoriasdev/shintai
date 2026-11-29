@@ -1,9 +1,9 @@
 import type { GameDetails, GameSearchPage, GameSummary } from '@contracts/game'
 import { apiRequest } from '@/shared/api/api-client'
 
-export function searchGames(params: { text: string; year: number | null; offset: number }, signal?: AbortSignal) {
+export function searchGames(params: { text: string; year: number | null; cursor: string | null }, signal?: AbortSignal) {
   return apiRequest<GameSearchPage>('/api/games/search', {
-    params: { q: params.text, year: params.year, offset: params.offset || null },
+    params: { q: params.text, year: params.year, cursor: params.cursor },
     signal,
   })
 }

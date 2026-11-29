@@ -31,7 +31,7 @@ export async function stubCatalog(page: Page) {
     const q = params.get('q')?.toLowerCase() ?? ''
     const year = params.get('year')
     const games = CATALOG.filter((g) => g.title.toLowerCase().includes(q) && (!year || g.year === Number(year)))
-    return route.fulfill({ json: { games, nextOffset: null } })
+    return route.fulfill({ json: { games, nextCursor: null } })
   })
   await page.route('**/api/games/*/details**', (route) => route.fulfill({ json: DETAILS }))
 }

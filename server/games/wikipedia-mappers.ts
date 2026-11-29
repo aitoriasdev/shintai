@@ -11,6 +11,7 @@ export interface WikiPage {
   missing?: boolean
   thumbnail?: { source: string; width: number; height: number }
   pageprops?: { wikibase_item?: string }
+  categories?: Array<{ title: string }>
 }
 
 export interface SparqlRow {

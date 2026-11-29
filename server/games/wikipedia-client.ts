@@ -1,4 +1,4 @@
-import type { GameDetails, GameSearchPage } from '@contracts/game'
+import type { GameDetails, GameSort, GameSummary } from '@contracts/game'
 import { inject, injectable } from 'tsyringe'
 import { WIKIMEDIA_USER_AGENT } from '../http/wikimedia-user-agent'
 import { TOKENS, type FetchFn } from '../tokens'
@@ -7,11 +7,6 @@ import { parseFacts, sortByRank, toGameSummary, type SparqlRow, type WikiPage } 
 export const WIKIPEDIA_API = 'https://en.wikipedia.org/w/api.php'
 export const WIKIDATA_SPARQL = 'https://query.wikidata.org/sparql'
 export const SEARCH_PAGE_SIZE = 24
-
-/** Wikimedia asks API clients to identify themselves. */
-
-/** Only English Wikipedia articles that carry a video game infobox (~28k games). */
-const GAME_FILTER = 'hastemplate:"Infobox video game"'
 
 const BASE_PARAMS = { action: 'query', format: 'json', formatversion: '2' } as const
 
@@ -34,10 +29,25 @@ export class UpstreamError extends Error {
   }
 }
 
-export function buildSearchQuery(text: string, year?: number | null): string {
-  // Quotes and backslashes would break the CirrusSearch keyword syntax appended below.
-  const cleaned = text.replace(/["\\]/g, ' ').replace(/\s+/g, ' ').trim()
-  return [cleaned, GAME_FILTER, year ? `incategory:"${year} video games"` : null].filter(Boolean).join(' ')
+/** CirrusSearch sorts. Relevance is its default, so it sends no parameter; the year sorts are walked by the service. */
+const CIRRUS_SORTS: Partial<Record<GameSort, string>> = { 'title-asc': 'title_natural_asc', 'title-desc': 'title_natural_desc' }
+
+export interface CatalogSearch {
+  /** A CirrusSearch query, from `buildSearchQuery`. */
+  search: string
+  sort?: GameSort
+  offset?: number
+  limit?: number
+  /** Report which of these categories each game is in (`categoriesOf`). */
+  categories?: readonly string[]
+}
+
+export interface CatalogPage {
+  games: GameSummary[]
+  /** Offset of the next page, or null when there are no more results. */
+  nextOffset: number | null
+  /** Game id → the requested `categories` it belongs to. */
+  categoriesOf: Map<string, string[]>
 }
 
 type Facts = Pick<GameDetails, 'releaseDate' | 'platforms' | 'genres' | 'developers' | 'publishers'>
@@ -82,25 +92,30 @@ export class WikipediaClient {
     return (await res.json()) as T
   }
 
-  /** With empty text it browses the catalogue by relevance, surfacing notable games first. */
-  async searchGames(params: { text: string; year?: number | null; offset?: number }): Promise<GameSearchPage> {
+  /** One page of a catalogue search. Without text and sort it browses by relevance, notable games first. */
+  async searchGames({ search, sort, offset, limit = SEARCH_PAGE_SIZE, categories = [] }: CatalogSearch): Promise<CatalogPage> {
     const data = await this.getJson<{ continue?: { gsroffset?: number }; query?: { pages?: WikiPage[] } }>(WIKIPEDIA_API, {
       ...BASE_PARAMS,
       generator: 'search',
-      gsrsearch: buildSearchQuery(params.text, params.year),
-      gsrlimit: SEARCH_PAGE_SIZE,
-      gsroffset: params.offset || undefined,
-      prop: 'pageimages|description|pageprops',
+      gsrsearch: search,
+      gsrsort: sort ? CIRRUS_SORTS[sort] : undefined,
+      gsrlimit: limit,
+      gsroffset: offset || undefined,
+      prop: categories.length > 0 ? 'pageimages|description|pageprops|categories' : 'pageimages|description|pageprops',
       ppprop: 'wikibase_item',
       piprop: 'thumbnail',
       pithumbsize: 400,
       pilicense: 'any',
-      pilimit: SEARCH_PAGE_SIZE,
+      pilimit: limit,
+      clcategories: categories.length > 0 ? categories.map((name) => `Category:${name}`).join('|') : undefined,
+      cllimit: categories.length > 0 ? 'max' : undefined,
     })
-    return {
-      games: sortByRank(data.query?.pages ?? []).map(toGameSummary),
-      nextOffset: data.continue?.gsroffset ?? null,
-    }
+    const pages = sortByRank(data.query?.pages ?? [])
+    const games = pages.map(toGameSummary)
+    const categoriesOf = new Map(
+      pages.map((page, i) => [games[i].id, (page.categories ?? []).map(({ title }) => title.replace(/^Category:/, ''))]),
+    )
+    return { games, nextOffset: data.continue?.gsroffset ?? null, categoriesOf }
   }
 
   async getArticle(pageId: number): Promise<WikipediaArticle | null> {

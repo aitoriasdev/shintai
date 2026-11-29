@@ -6,9 +6,9 @@ export const gameQueries = {
   search: (text: string, year: number | null) =>
     infiniteQueryOptions({
       queryKey: ['games', 'search', { text, year }] as const,
-      queryFn: ({ pageParam, signal }) => searchGames({ text, year, offset: pageParam }, signal),
-      initialPageParam: 0,
-      getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
+      queryFn: ({ pageParam, signal }) => searchGames({ text, year, cursor: pageParam }, signal),
+      initialPageParam: null as string | null,
+      getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
       staleTime: 60 * 60 * 1000,
     }),
 
