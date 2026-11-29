@@ -68,6 +68,26 @@ test('keeps the sort and filters in the URL: reload, back button and shared link
   await expect(page.getByRole('heading', { level: 1, name: 'Notable games of 2020' })).toBeVisible()
 })
 
+test('keeps the search in the URL, and in the Discover tab while the library is open', async ({ page }) => {
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption('Title, Z to A')
+  await page.getByRole('searchbox', { name: 'Search all games' }).fill('outer')
+  await expect(page).toHaveURL(/#discover\?q=outer&sort=title-desc$/)
+
+  await page.reload()
+  await expect(page.getByRole('searchbox', { name: 'Search all games' })).toHaveValue('outer')
+  await expect(page.getByRole('heading', { level: 1, name: 'Results for “outer”' })).toBeVisible()
+
+  await page.getByRole('link', { name: /My library/ }).click()
+  await page.getByRole('link', { name: 'Discover' }).click()
+  await expect(page).toHaveURL(/#discover\?q=outer&sort=title-desc$/)
+  await expect(page.getByRole('searchbox', { name: 'Search all games' })).toHaveValue('outer')
+
+  await page.goto('/#discover?q=hades')
+  await expect(page.getByRole('searchbox', { name: 'Search all games' })).toHaveValue('hades')
+  await expect(gameCard(page, 'Hades')).toBeVisible()
+  await expect(grid(page)).toHaveCount(1)
+})
+
 test('the filter drawer fits a 320 px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.getByRole('button', { name: 'Filters' }).click()

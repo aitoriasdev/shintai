@@ -5,6 +5,8 @@ import { setLocale } from '@/shared/i18n/i18n-store'
 import { setThemePreference } from '../model/theme-store'
 import { AppHeader } from './app-header'
 
+const HREFS = { discover: '#discover', library: '#library' }
+
 afterEach(() => {
   setLocale('en-GB')
   setThemePreference('system')
@@ -12,7 +14,7 @@ afterEach(() => {
 })
 
 const renderHeader = () =>
-  render(<AppHeader view="discover" onViewChange={() => {}} libraryCount={1} search={<input aria-label="search" />} />)
+  render(<AppHeader view="discover" onViewChange={() => {}} hrefs={HREFS} libraryCount={1} search={<input aria-label="search" />} />)
 
 it('opens from the header and closes with Escape, returning focus to its button', async () => {
   const screen = await renderHeader()

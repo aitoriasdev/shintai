@@ -5,6 +5,8 @@ import { getAnnouncement } from '@/shared/lib/announce'
 import { resetAccessibilitySettings } from '../model/accessibility-store'
 import { AppHeader } from './app-header'
 
+const HREFS = { discover: '#discover', library: '#library' }
+
 afterEach(() => {
   resetAccessibilitySettings()
   window.localStorage.clear()
@@ -13,7 +15,9 @@ afterEach(() => {
 const root = document.documentElement
 
 const renderMenu = async () => {
-  const screen = await render(<AppHeader view="discover" onViewChange={() => {}} libraryCount={1} search={<input aria-label="search" />} />)
+  const screen = await render(
+    <AppHeader view="discover" onViewChange={() => {}} hrefs={HREFS} libraryCount={1} search={<input aria-label="search" />} />,
+  )
   await screen.getByRole('button', { name: 'Accessibility' }).click()
   await expect.element(screen.getByRole('group', { name: 'Accessibility' })).toBeVisible()
   return screen
