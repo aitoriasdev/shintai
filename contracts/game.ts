@@ -46,16 +46,131 @@ export type GameDetails = z.infer<typeof gameDetailsSchema>
 
 export const gameSearchPageSchema = z.object({
   games: z.array(gameSummarySchema),
-  /** Offset for the next page, or null when there are no more results. */
-  nextOffset: z.number().int().nonnegative().nullable(),
+  /** Opaque cursor for the next page (pass it back as `cursor`), or null when there are no more results. */
+  nextCursor: z.string().nullable(),
 })
 
 export type GameSearchPage = z.infer<typeof gameSearchPageSchema>
 
+/** Catalogue order. `relevance` (the default) puts the most notable games, or the best matches, first. */
+export const GAME_SORTS = ['relevance', 'title-asc', 'title-desc', 'newest', 'oldest'] as const
+export type GameSort = (typeof GAME_SORTS)[number]
+
+/** Filter values. Each maps to a Wikipedia category on the server (`server/games/catalog-categories.ts`). */
+export const GAME_PLATFORMS = [
+  'windows',
+  'macos',
+  'linux',
+  'ps5',
+  'ps4',
+  'ps3',
+  'ps2',
+  'ps1',
+  'psp',
+  'ps-vita',
+  'xbox-series',
+  'xbox-one',
+  'xbox-360',
+  'xbox',
+  'switch-2',
+  'switch',
+  'wii-u',
+  'wii',
+  '3ds',
+  'ds',
+  'gamecube',
+  'n64',
+  'snes',
+  'nes',
+  'gba',
+  'game-boy',
+  'genesis',
+  'dreamcast',
+  'arcade',
+  'ios',
+  'android',
+  'browser',
+  'dos',
+  'amiga',
+  'c64',
+  'zx-spectrum',
+] as const
+export type GamePlatform = (typeof GAME_PLATFORMS)[number]
+
+export const GAME_GENRES = [
+  'action-adventure',
+  'action-rpg',
+  'adventure',
+  'battle-royale',
+  'beat-em-up',
+  'fighting',
+  'fps',
+  'jrpg',
+  'metroidvania',
+  'mmorpg',
+  'open-world',
+  'party',
+  'platformer',
+  'point-and-click',
+  'puzzle',
+  'racing',
+  'rhythm',
+  'roguelike',
+  'rpg',
+  'rts',
+  'shoot-em-up',
+  'simulation',
+  'soulslike',
+  'sports',
+  'stealth',
+  'strategy',
+  'survival',
+  'survival-horror',
+  'tactical-rpg',
+  'third-person-shooter',
+  'turn-based-strategy',
+  'visual-novel',
+] as const
+export type GameGenre = (typeof GAME_GENRES)[number]
+
+export const GAME_PUBLISHERS = [
+  'activision',
+  'annapurna',
+  'atari',
+  'bandai-namco',
+  'bethesda',
+  'capcom',
+  'devolver',
+  'ea',
+  'focus',
+  'koei-tecmo',
+  'konami',
+  'microsoft',
+  'nintendo',
+  'paradox',
+  'sega',
+  'sony',
+  'square-enix',
+  'take-two',
+  'team17',
+  'thq',
+  'ubisoft',
+] as const
+export type GamePublisher = (typeof GAME_PUBLISHERS)[number]
+
 export const gameSearchQuerySchema = z.object({
-  q: z.string().max(200).default(''),
+  // Wikipedia caps a search at 300 characters, and the filters take part of that.
+  q: z.string().max(100).default(''),
   year: z.coerce.number().int().min(1950).max(2100).optional(),
-  offset: z.coerce.number().int().min(0).max(9_999).default(0),
+  sort: z.enum(GAME_SORTS).default('relevance'),
+  platform: z.enum(GAME_PLATFORMS).optional(),
+  genre: z.enum(GAME_GENRES).optional(),
+  publisher: z.enum(GAME_PUBLISHERS).optional(),
+  /** `nextCursor` of the previous page: an offset (`48`), or a year position and offset for the year sorts (`3.24`). */
+  cursor: z
+    .string()
+    .regex(/^\d{1,4}(\.\d{1,4})?$/, { error: 'Must be the nextCursor of a previous page' })
+    .optional(),
 })
 
 export type GameSearchQuery = z.infer<typeof gameSearchQuerySchema>

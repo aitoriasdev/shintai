@@ -25,7 +25,7 @@ describe('the hosted demo API', () => {
     const fetchFn = vi.fn(async () => Response.json({ query: { pages: [] } }))
     const res = await setup(fetchFn as typeof fetch).request('/api/games/search?q=celeste', { headers: PUBLIC_HOST })
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ games: [], nextOffset: null })
+    expect(await res.json()).toEqual({ games: [], nextCursor: null })
     expect(fetchFn).toHaveBeenCalled()
   })
 

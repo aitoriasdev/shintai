@@ -133,9 +133,13 @@ export function createOpenApiDocument(version: string) {
           summary: 'Search or browse the catalogue',
           description: 'Successful pages may be cached by the browser for an hour; errors never are.',
           parameters: queryParameters(gameSearchQuerySchema, {
-            q: 'Title to search for. Empty: the most notable games.',
+            q: 'Title to search for. Empty: the whole catalogue. Together with every filter it must stay within Wikipedia’s 300-character search limit.',
             year: 'Only games first released in this year.',
-            offset: 'Position of the first result, from `nextOffset` of the previous page.',
+            sort: '`relevance` (default): most notable games, or best matches, first. `title-asc` / `title-desc`: by title. `newest` / `oldest`: by release year (Wikipedia’s year categories, newest including upcoming games), most notable first within a year; games without a year category are left out.',
+            platform: 'Only games released on this platform.',
+            genre: 'Only games of this genre, subgenres included.',
+            publisher: 'Only games this company published, in any region.',
+            cursor: '`nextCursor` of the previous page, with the same parameters.',
           }),
           responses: {
             '200': { description: 'One page of games.', content: json(ref('GameSearchPage')) },

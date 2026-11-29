@@ -85,18 +85,18 @@ src/         React UI, organized with Feature-Sliced Design
 - `demo/`: the hosted demo's container and app (catalogue only) and its Vercel function entry point.
 - All request input is validated with the zod schemas from `contracts/`.
 
-| Endpoint                                 | Description                                                    |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| `GET /api/health`                        | Liveness check                                                 |
-| `GET /api/covers?src=&w=`                | A cover from Wikimedia, resized to 240 or 480 px wide, as WebP |
-| `GET /api/games/search?q=&year=&offset=` | Search or browse the catalog                                   |
-| `GET /api/games/:pageId/details?qid=`    | Article intro + Wikidata facts (cached)                        |
-| `GET /api/library`                       | All library entries                                            |
-| `PUT /api/library/:gameId`               | Add a game and/or patch score/flags                            |
-| `DELETE /api/library/:gameId`            | Remove a game                                                  |
-| `GET /api/library/backup`                | Download a JSON backup                                         |
-| `POST /api/library/backup`               | Merge a JSON backup                                            |
-| `GET /api/openapi.json`                  | This API as an OpenAPI 3.1 document                            |
+| Endpoint                                                                   | Description                                                    |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `GET /api/health`                                                          | Liveness check                                                 |
+| `GET /api/covers?src=&w=`                                                  | A cover from Wikimedia, resized to 240 or 480 px wide, as WebP |
+| `GET /api/games/search?q=&year=&sort=&platform=&genre=&publisher=&cursor=` | Search, filter and sort the catalogue                          |
+| `GET /api/games/:pageId/details?qid=`                                      | Article intro + Wikidata facts (cached)                        |
+| `GET /api/library`                                                         | All library entries                                            |
+| `PUT /api/library/:gameId`                                                 | Add a game and/or patch score/flags                            |
+| `DELETE /api/library/:gameId`                                              | Remove a game                                                  |
+| `GET /api/library/backup`                                                  | Download a JSON backup                                         |
+| `POST /api/library/backup`                                                 | Merge a JSON backup                                            |
+| `GET /api/openapi.json`                                                    | This API as an OpenAPI 3.1 document                            |
 
 Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details (`application/problem+json`); each `type` links to its section in [docs/api/problems.md](docs/api/problems.md). The API reference is published with [Scalar](https://scalar.com) from `scalar.config.json`, `docs/api/` and the generated `docs/api/openapi.json`.
 

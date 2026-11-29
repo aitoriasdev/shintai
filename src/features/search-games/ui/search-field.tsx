@@ -43,6 +43,8 @@ export function SearchField({ value, onChange, label }: SearchFieldProps) {
           }}
           placeholder={label}
           aria-label={label}
+          // The catalogue API accepts up to 100 characters (`gameSearchQuerySchema`); no game title is longer.
+          maxLength={100}
           aria-keyshortcuts="/"
           className="text-sm text-foreground [&::-webkit-search-cancel-button]:hidden"
         />

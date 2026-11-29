@@ -39,7 +39,7 @@ export function DiscoverPage({ query, onOpen }: DiscoverPageProps) {
   useEffect(() => {
     if (!firstPage) return
     const count = firstPage.games.length
-    announce(count === 0 ? t.discover.noResults : t.discover.resultCount(heading, count, firstPage.nextOffset !== null))
+    announce(count === 0 ? t.discover.noResults : t.discover.resultCount(heading, count, firstPage.nextCursor !== null))
   }, [firstPage, heading, t])
 
   return (

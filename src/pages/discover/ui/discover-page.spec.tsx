@@ -13,7 +13,7 @@ it('browses notable games and filters by year', async () => {
       if (url.pathname === '/api/games/search') {
         searches.push(url.search)
         const year = url.searchParams.get('year')
-        return Response.json({ games: [makeGame({ title: year ? `Game of ${year}` : 'Celeste' })], nextOffset: null })
+        return Response.json({ games: [makeGame({ title: year ? `Game of ${year}` : 'Celeste' })], nextCursor: null })
       }
       return Response.json([])
     }),
@@ -31,7 +31,7 @@ it('browses notable games and filters by year', async () => {
 
 it('shows an empty state when nothing matches', async () => {
   vi.spyOn(window, 'fetch').mockImplementation(
-    fakeApi(({ url }) => Response.json(url.pathname === '/api/library' ? [] : { games: [], nextOffset: null })),
+    fakeApi(({ url }) => Response.json(url.pathname === '/api/library' ? [] : { games: [], nextCursor: null })),
   )
   const screen = await renderWithProviders(<DiscoverPage query="zzzz" onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('heading', { name: 'No games found' })).toBeVisible()
@@ -51,9 +51,9 @@ it('keeps loaded games when the next page fails, and retries just that page', as
   vi.spyOn(window, 'fetch').mockImplementation(
     fakeApi(({ url }) => {
       if (url.pathname === '/api/library') return Response.json([])
-      if (!url.searchParams.has('offset')) return Response.json({ games: [makeGame({ title: 'Celeste' })], nextOffset: 24 })
+      if (!url.searchParams.has('cursor')) return Response.json({ games: [makeGame({ title: 'Celeste' })], nextCursor: '24' })
       if (failNextPage) return problemResponse('upstream-unavailable')
-      return Response.json({ games: [makeGame({ id: 'Q2', pageId: 2, title: 'Hades' })], nextOffset: null })
+      return Response.json({ games: [makeGame({ id: 'Q2', pageId: 2, title: 'Hades' })], nextCursor: null })
     }),
   )
 

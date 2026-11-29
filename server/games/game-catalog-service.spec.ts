@@ -1,4 +1,6 @@
+import { gameSearchQuerySchema } from '@contracts/game'
 import { describe, expect, it, vi } from 'vitest'
+import { ProblemError } from '../http/problem'
 import { createTestContainer } from '../testing/create-test-container'
 import { GameCatalogService, GameNotFoundError } from './game-catalog-service'
 
@@ -68,5 +70,73 @@ describe('GameCatalogService.getDetails', () => {
   it('throws GameNotFoundError for missing articles', async () => {
     const { service } = setup(() => Response.json({ query: { pages: [{ pageid: 0, title: 'x', missing: true }] } }))
     await expect(service.getDetails(999)).rejects.toBeInstanceOf(GameNotFoundError)
+  })
+})
+
+const page = (titles: string[], categories: string[] = [], next?: number) =>
+  Response.json({
+    ...(next === undefined ? {} : { continue: { gsroffset: next } }),
+    query: {
+      pages: titles.map((title, i) => ({
+        pageid: i + 1,
+        title,
+        index: i + 1,
+        categories: categories.map((name) => ({ title: `Category:${name}` })),
+      })),
+    },
+  })
+
+const query = (params: Record<string, string>) => gameSearchQuerySchema.parse(params)
+
+describe('GameCatalogService.search', () => {
+  it('filters by platform, genre and publisher categories and sorts by title', async () => {
+    const { service, fetchFn } = setup(() => page(['A'], [], 24))
+
+    const result = await service.search(query({ platform: 'switch', genre: 'rpg', publisher: 'nintendo', sort: 'title-asc', year: '2017' }))
+
+    expect(result.nextCursor).toBe('24')
+    const params = new URL(String(fetchFn.mock.calls[0][0])).searchParams
+    expect(params.get('gsrsort')).toBe('title_natural_asc')
+    expect(params.get('gsrsearch')).toBe(
+      'hastemplate:"Infobox video game" incategory:"Nintendo Switch games" deepcat:"Role-playing video games" incategory:"Nintendo games" incategory:"2017 video games"',
+    )
+  })
+
+  it('continues from a cursor', async () => {
+    const { service, fetchFn } = setup(() => page(['A']))
+    expect((await service.search(query({ cursor: '48' }))).nextCursor).toBeNull()
+    expect(new URL(String(fetchFn.mock.calls[0][0])).searchParams.get('gsroffset')).toBe('48')
+  })
+
+  it('walks year categories for the year sorts, starting with upcoming games for "newest"', async () => {
+    const { service, fetchFn } = setup((url) => {
+      const search = url.searchParams.get('gsrsearch') ?? ''
+      // The first combined search (upcoming + the latest years) has more games than one response holds.
+      if (search.includes('|')) return page(['Many'], [], 50)
+      return search.includes('Upcoming')
+        ? page(
+            Array.from({ length: 24 }, (_, i) => `Soon ${i}`),
+            [],
+            24,
+          )
+        : page([])
+    })
+
+    const result = await service.search(query({ sort: 'newest' }))
+
+    expect(result.games).toHaveLength(24)
+    expect(result.nextCursor).toBe('0.24')
+    const searches = fetchFn.mock.calls.map(([url]) => new URL(String(url)).searchParams.get('gsrsearch'))
+    expect(searches[0]).toContain('incategory:"Upcoming video games|2026 video games|2025 video games')
+    expect(searches[1]).toBe('hastemplate:"Infobox video game" incategory:"Upcoming video games"')
+  })
+
+  it('refuses a cursor from another sort, and a query too long for Wikipedia', async () => {
+    const { service, fetchFn } = setup(() => page([]))
+    await expect(service.search(query({ sort: 'newest', cursor: '48' }))).rejects.toBeInstanceOf(ProblemError)
+    await expect(
+      service.search(query({ q: 'x'.repeat(100), platform: 'snes', genre: 'mmorpg', publisher: 'sony', sort: 'oldest' })),
+    ).rejects.toMatchObject({ slug: 'validation-failed' })
+    expect(fetchFn).not.toHaveBeenCalled()
   })
 })

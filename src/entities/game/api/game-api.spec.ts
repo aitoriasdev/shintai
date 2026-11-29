@@ -9,11 +9,11 @@ function lastUrl(mock: ReturnType<typeof vi.spyOn>) {
   return url.pathname + url.search
 }
 
-it('searchGames sends text, year and offset', async () => {
-  const fetchMock = vi.spyOn(window, 'fetch').mockImplementation(async () => Response.json({ games: [], nextOffset: null }))
-  await searchGames({ text: 'zelda', year: 1998, offset: 24 })
-  expect(lastUrl(fetchMock)).toBe('/api/games/search?q=zelda&year=1998&offset=24')
-  await searchGames({ text: '', year: null, offset: 0 })
+it('searchGames sends text, year and cursor', async () => {
+  const fetchMock = vi.spyOn(window, 'fetch').mockImplementation(async () => Response.json({ games: [], nextCursor: null }))
+  await searchGames({ text: 'zelda', year: 1998, cursor: '24' })
+  expect(lastUrl(fetchMock)).toBe('/api/games/search?q=zelda&year=1998&cursor=24')
+  await searchGames({ text: '', year: null, cursor: null })
   expect(lastUrl(fetchMock)).toBe('/api/games/search')
 })
 
