@@ -8,14 +8,15 @@ Installed locally, Shintai runs **only on your machine** and keeps your library 
 
 ## Features
 
-- **Complete game catalog**: ~28k video games from English Wikipedia (every article with a video game infobox), with box art, short descriptions and infinite scrolling. Search by title, sort (most notable first by default, by title or by release year) and filter by year, platform, genre and publisher in a filter drawer. No API key needed.
+- **Complete game catalog**: ~28k video games from English Wikipedia (every article with a video game infobox), with box art, short descriptions and infinite scrolling. Search by title, sort (most notable first by default, by title or by release year) and filter by first release year, platform, genre and publisher in a filter drawer. No API key needed.
+- **Shareable views**: Discover's search, sort and filters live in the URL (`#discover?q=zelda&sort=newest&platform=switch`), so a view can be bookmarked, shared or reloaded, and the Back button undoes the last change. The Discover tab returns to your last view after a visit to the library.
 - **Game details**: Wikipedia intro plus structured facts from Wikidata (release date, platforms, genres, developers, publishers). Cached in SQLite for 30 days.
-- **Your library**: per game, a **1–10 personal score**, a **completed** flag and a **favorite** flag. Any of them adds the game to your library automatically.
+- **Your library**: per game, a **1–10 personal score**, a **completed** flag and a **favorite** flag. Any of them adds the game to your library automatically. Removing a game asks first, in the app's own dialog, because its score and flags are lost.
 - **Library tools**: stats (games, completion rate, favorites, average score), status filters, sorting, accent-insensitive search.
 - **Backups**: export your library as JSON and import it back (merge: newer entries win).
 - **Your language and theme**: British English or Spanish (Spain), and a system, light or dark theme. Both are in **Preferences** in the header and remembered on this computer.
 - **Accessibility settings**: reduce motion, high contrast (7:1 text in both themes, also turned on by the OS "increase contrast" setting), a dyslexia-friendly font (OpenDyslexic), wider text spacing and three text sizes, in the **Accessibility** menu in the header.
-- **Accessible**: targets WCAG 2.1 AA. Fully keyboard operable (`/` focuses search, `Esc` closes dialogs and clears search, arrow keys in radio groups), screen-reader friendly, contrast-checked, responsive down to 320 px, and respects "reduce motion". See [docs/accessibility.md](docs/accessibility.md).
+- **Accessible**: targets WCAG 2.1 AA. Fully keyboard operable (`/` focuses search, `Esc` closes the top dialog and clears search, arrow keys in radio groups), screen-reader friendly, contrast-checked, responsive down to 320 px, and respects "reduce motion". See [docs/accessibility.md](docs/accessibility.md).
 
 ## Getting started
 
@@ -76,7 +77,7 @@ src/         React UI, organized with Feature-Sliced Design
 ### Server
 
 - **Composition root** in `server/container.ts`: each app instance gets its own tsyringe child container. Every dependency is injected explicitly with `@inject(token)`, so no decorator metadata emit is needed, and `server/reflect-metadata.ts` provides the three `Reflect` metadata functions tsyringe uses instead of the `reflect-metadata` package.
-- `games/`: `WikipediaClient` (Wikipedia Action API + Wikidata SPARQL, one retry on transient failures), a `DetailsCache` (SQLite locally, in memory on the demo), `GameCatalogService`, routes.
+- `games/`: `WikipediaClient` (Wikipedia Action API + Wikidata SPARQL, one retry on transient failures), a `DetailsCache` (SQLite locally, in memory on the demo), `GameCatalogService`, routes. Search can't sort by date, so the release-year sorts walk Wikipedia's "NNNN video games" categories year by year behind an opaque `cursor`. A game's year is its earliest year category, the year it was first released, which can differ from the year its short description names (a cancelled 1994 game first released in 2026 is a 2026 game).
 - `covers/`: `CoverService` (fetches a cover from Wikimedia's image hosts only, then resizes it to WebP with [sharp](https://sharp.pixelplumbing.com)), routes.
 - `library/`: `LibraryRepository` (SQLite), `LibraryService` (upserts, backups), routes.
 - `database/`: connection setup (WAL) and versioned migrations (`PRAGMA user_version`), one per feature.
@@ -102,14 +103,14 @@ Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) Problem Details (`
 
 ### UI (Feature-Sliced Design)
 
-| Layer       | Contents                                                                                                                                                                                                              |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`      | entrypoint, providers, hash routing, global styles                                                                                                                                                                    |
-| `pages/`    | `discover`, `library` (plus library-only filters, stats and backup actions)                                                                                                                                           |
-| `widgets/`  | `app-header` (incl. preferences: theme and language), `game-grid`, `game-details` (incl. score picker, library button)                                                                                                |
-| `features/` | `search-games`, `toggle-favorite`, `toggle-completed`                                                                                                                                                                 |
-| `entities/` | `game` (API, card, cover), `library` (API or browser store, ordered optimistic mutations, badges)                                                                                                                     |
-| `shared/`   | API client (RFC 9457 errors), deployment config (`IS_DEMO`), `i18n` (typed en-GB/es-ES catalogues, `Intl` formatting), hooks, accessible UI primitives (dialog, skip link, live announcer, error toast), test helpers |
+| Layer       | Contents                                                                                                                                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/`      | entrypoint, providers, hash routing, global styles                                                                                                                                                                                                                  |
+| `pages/`    | `discover` (plus sort, filter drawer and its URL state), `library` (plus library-only filters, stats and backup actions)                                                                                                                                            |
+| `widgets/`  | `app-header` (incl. preferences: theme and language; accessibility settings), `game-grid`, `game-details` (incl. score picker, library button)                                                                                                                      |
+| `features/` | `search-games`, `toggle-favorite`, `toggle-completed`                                                                                                                                                                                                               |
+| `entities/` | `game` (API, card, cover), `library` (API or browser store, ordered optimistic mutations, badges)                                                                                                                                                                   |
+| `shared/`   | API client (RFC 9457 errors), deployment config (`IS_DEMO`), `i18n` (typed en-GB/es-ES catalogues, `Intl` formatting), hooks (incl. the URL hash), accessible UI primitives (stacking dialog, confirm dialog, skip link, live announcer, error toast), test helpers |
 
 Translations are plain typed objects: `messages/en-gb.ts` is the source and `es-es.ts` must match its shape, so a missing string is a type error. Numbers and plurals use `Intl`. Server state is handled by TanStack Query with optimistic updates; animations use Motion (`LazyMotion`, with its animation features loaded after the first paint); the library page and the details dialog are split into their own chunks (`React.lazy`) and prefetched when the browser is idle; styling is Tailwind CSS v4 with [shadcn/ui](https://ui.shadcn.com) components in `src/shared/ui/` and a palette of traditional Japanese colours; icons are Lucide.
 
@@ -146,6 +147,8 @@ Vercel BotID isn't used: it targets bots that mimic people on high-value actions
 - **No barrel files.** Import from the file that defines a thing (`@/entities/game/ui/game-card`). Steiger's `public-api` rules are disabled accordingly; layer rules still apply.
 - **Types live with the code that owns them**: there is no global `types.ts`.
 - **Tests sit next to the code they cover**: `*.spec.ts(x)` for Vitest, `*.e2e.ts` for Playwright.
+- **No browser dialogs**: `alert`, `confirm` and `prompt` fail the lint (`no-alert`); ask with `ConfirmDialog` instead.
+- **The README stays current**: every pull request that adds, changes or removes a feature, command or setting updates this file in the same PR.
 - **Accessibility is part of done**: native elements first, constant toggle names, `border-input` for interactive boundaries, and an `expectAccessible()` check for every new page or dialog ([guidelines](docs/accessibility.md#conventions-for-new-ui)).
 
 ## Data & privacy

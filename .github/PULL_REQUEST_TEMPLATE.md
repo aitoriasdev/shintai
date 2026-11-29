@@ -36,6 +36,7 @@ The full list is in .claude/instructions.md, under "Labels".
 
 ## Notes
 
+- [ ] README.md checked, and updated if this PR adds, changes or removes a feature, command or setting
 - [ ] Indicate if this PR is documentation-only
 - [ ] Note any dependencies, migrations, or special instructions
 - [ ] Mention if follow-up PRs are expected

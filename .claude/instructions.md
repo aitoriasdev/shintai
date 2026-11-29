@@ -97,6 +97,7 @@ The app targets **WCAG 2.1 AA**. Follow the conventions in `docs/accessibility.m
   Then force-push with `--force-with-lease`.
 
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md`.
+- **Update `README.md` in every pull request that changes what the app does or how it is built.** Read it before opening the PR and again before merging: new, changed or removed features, commands, settings, endpoints or architecture pieces go in the same PR. Other Claude Code agents learn the app from the README, so it must never lag behind `main`. If nothing needs changing, say so in the PR's Notes.
 
 ### Labels
 
