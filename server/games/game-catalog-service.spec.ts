@@ -102,6 +102,53 @@ describe('GameCatalogService.search', () => {
     )
   })
 
+  it('dates each game by its earliest year category, which the year filter also uses', async () => {
+    // Barbie: Vacation Adventure: "1994 video game" in its description, first released in 2026.
+    const { service, fetchFn } = setup(() =>
+      Response.json({
+        query: {
+          pages: [
+            {
+              pageid: 1,
+              title: 'Barbie: Vacation Adventure',
+              index: 1,
+              description: '1994 video game',
+              categories: [{ title: 'Category:2026 video games' }],
+            },
+            {
+              pageid: 2,
+              title: 'GTA VI',
+              index: 2,
+              description: 'Upcoming video game',
+              categories: [{ title: 'Category:2026 video games' }],
+            },
+            {
+              pageid: 3,
+              title: 'Deltarune',
+              index: 3,
+              description: 'Episodic video game',
+              categories: [{ title: 'Category:2018 video games' }, { title: 'Category:2026 video games' }],
+            },
+          ],
+        },
+      }),
+    )
+
+    const browsing = await service.search(query({}))
+    expect(browsing.games.map((game) => [game.title, game.year])).toEqual([
+      ['Barbie: Vacation Adventure', 2026],
+      ['GTA VI', 2026],
+      ['Deltarune', 2018],
+    ])
+
+    // Deltarune is in "2026 video games" for a later episode, but was first released in 2018.
+    const of2026 = await service.search(query({ year: '2026' }))
+    expect(of2026.games.map((game) => game.title)).toEqual(['Barbie: Vacation Adventure', 'GTA VI'])
+    const checked = new URL(String(fetchFn.mock.calls[0][0])).searchParams.get('clcategories')?.split('|') ?? []
+    expect(checked).toHaveLength(50)
+    expect(checked.slice(0, 2)).toEqual(['Category:2026 video games', 'Category:2025 video games'])
+  })
+
   it('continues from a cursor', async () => {
     const { service, fetchFn } = setup(() => page(['A']))
     expect((await service.search(query({ cursor: '48' }))).nextCursor).toBeNull()

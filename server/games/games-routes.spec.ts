@@ -11,7 +11,9 @@ function setup(fetchFn?: typeof fetch) {
 describe('/api/games', () => {
   it('proxies search to Wikipedia', async () => {
     const fetchFn = vi.fn(async (_input: string | URL | Request) =>
-      Response.json({ query: { pages: [{ pageid: 1, title: 'Celeste (video game)', index: 1 }] } }),
+      Response.json({
+        query: { pages: [{ pageid: 1, title: 'Celeste (video game)', index: 1, categories: [{ title: 'Category:2018 video games' }] }] },
+      }),
     )
     const res = await setup(fetchFn as typeof fetch).request('/api/games/search?q=celeste&year=2018')
     expect(res.status).toBe(200)
