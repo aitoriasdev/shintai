@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { gameCard, resetLibrary, stubCatalog } from '@/shared/lib/testing/e2e-catalog'
 import { expectAccessible } from '@/shared/lib/testing/expect-accessible'
 
@@ -9,21 +9,52 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Notable games' })).toBeVisible()
 })
 
+const grid = (page: Page) => page.getByRole('region', { name: 'Games' }).getByRole('listitem')
+
 test('browses, searches and filters the catalog', async ({ page }) => {
-  await expect(page.getByRole('listitem')).toHaveCount(3)
+  await expect(grid(page)).toHaveCount(3)
 
   await page.keyboard.press('/')
   await page.keyboard.type('outer')
   await expect(page.getByRole('heading', { level: 1, name: 'Results for “outer”' })).toBeVisible()
   await expect(page).toHaveTitle('Results for “outer” · Shintai')
-  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await expect(grid(page)).toHaveCount(1)
   await expect(page.getByRole('status').filter({ hasText: 'Results for “outer”: 1 game' })).toBeAttached()
 
   await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Filters' }).click()
   await page.getByRole('combobox', { name: 'Release year' }).selectOption('2020')
+  await page.getByRole('button', { name: 'Show games' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Notable games of 2020' })).toBeVisible()
   await expect(gameCard(page, 'Hades')).toBeVisible()
-  await expect(page.getByRole('listitem')).toHaveCount(1)
+  await expect(grid(page)).toHaveCount(1)
+})
+
+test('sorts the catalog and filters it from the drawer', async ({ page }) => {
+  const titles = page.getByRole('region', { name: 'Games' }).getByRole('heading', { level: 2 })
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption('Title, Z to A')
+  await expect(titles).toHaveText(['Outer Wilds', 'Hades', 'Celeste'])
+
+  await page.getByRole('button', { name: 'Filters' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Filter games' })
+  await expect(drawer).toBeVisible()
+  await expectAccessible(page)
+  await drawer.getByRole('combobox', { name: 'Platform' }).selectOption('Nintendo Switch')
+  await drawer.getByRole('button', { name: 'Show games' }).click()
+
+  await expect(titles).toHaveText(['Hades', 'Celeste'])
+  await expect(page.getByRole('button', { name: 'Filters (1 active)' })).toBeFocused()
+  await page.getByRole('button', { name: 'Remove filter: Platform: Nintendo Switch' }).click()
+  await expect(titles).toHaveCount(3)
+})
+
+test('the filter drawer fits a 320 px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.getByRole('button', { name: 'Filters' }).click()
+  const drawer = page.getByRole('dialog', { name: 'Filter games' })
+  await expect(drawer.getByRole('button', { name: 'Show games' })).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+  await expectAccessible(page)
 })
 
 test('tracks games straight from the grid', async ({ page }) => {

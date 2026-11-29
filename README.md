@@ -8,7 +8,7 @@ Installed locally, Shintai runs **only on your machine** and keeps your library 
 
 ## Features
 
-- **Complete game catalog**: ~28k video games from English Wikipedia (every article with a video game infobox), with box art, short descriptions and infinite scrolling. Browse the most notable games, filter by release year or search by title. No API key needed.
+- **Complete game catalog**: ~28k video games from English Wikipedia (every article with a video game infobox), with box art, short descriptions and infinite scrolling. Search by title, sort (most notable first by default, by title or by release year) and filter by year, platform, genre and publisher in a filter drawer. No API key needed.
 - **Game details**: Wikipedia intro plus structured facts from Wikidata (release date, platforms, genres, developers, publishers). Cached in SQLite for 30 days.
 - **Your library**: per game, a **1–10 personal score**, a **completed** flag and a **favorite** flag. Any of them adds the game to your library automatically.
 - **Library tools**: stats (games, completion rate, favorites, average score), status filters, sorting, accent-insensitive search.
