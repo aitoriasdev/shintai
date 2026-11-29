@@ -1,15 +1,14 @@
 import { AnimatePresence, m } from 'motion/react'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from 'cn'
 import { focusFallback } from '../lib/focus-fallback'
-
-/** Element that holds the rest of the app; made `inert` while a dialog is open. */
-const APP_ROOT_ID = 'root'
+import { isTopDialog, pushDialog } from './dialog-stack'
 
 /**
  * `center`: a card in the middle of the screen (a sheet from the bottom on phones). `end`: a full-height panel along
- * the inline end edge (the right in left-to-right languages), for side drawers.
+ * the inline end edge (the right in left-to-right languages), for side drawers. `alert`: a small card in the middle
+ * of every screen, for confirmations.
  */
 const placements = {
   center: {
@@ -22,6 +21,11 @@ const placements = {
     panel: 'flex h-dvh w-full max-w-sm flex-col border-s',
     motion: { hidden: { x: '100%' }, shown: { x: 0 } },
   },
+  alert: {
+    overlay: 'items-center justify-center p-4',
+    panel: 'w-full max-w-md rounded-3xl border',
+    motion: { hidden: { y: 12, scale: 0.96 }, shown: { y: 0, scale: 1 } },
+  },
 } as const
 
 interface DialogProps {
@@ -29,49 +33,70 @@ interface DialogProps {
   onClose: () => void
   /** Id of the element that names the dialog. */
   labelledBy: string
+  /** Id of the element that describes it; an `alertdialog` should have one. */
+  describedBy?: string
+  /** `alertdialog` for a question that needs an answer before going on, such as a confirmation. */
+  role?: 'dialog' | 'alertdialog'
   placement?: keyof typeof placements
+  /** Gets focus on open instead of the panel, e.g. the safe choice of a confirmation. */
+  initialFocus?: RefObject<HTMLElement | null>
   children: ReactNode
 }
 
 /**
  * Accessible modal dialog: the rest of the page becomes `inert` (focus and screen readers stay
  * inside), Escape and the backdrop close it, page scroll is locked and focus is restored on close
- * (to the opener, or to the main content when the opener has been removed meanwhile).
+ * (to the opener, or, when the opener has been removed meanwhile, to the dialog beneath or the main content).
+ * Dialogs stack: one opened from another (a confirmation) makes it inert too, and Escape closes the top one only.
  *
  * Global live regions (`LiveAnnouncer`, `ErrorToast`) portal to `<body>`, outside the inert root,
  * so they keep working while a dialog is open.
  */
-export function Dialog({ open, onClose, labelledBy, placement = 'center', children }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  labelledBy,
+  describedBy,
+  role = 'dialog',
+  placement = 'center',
+  initialFocus,
+  children,
+}: DialogProps) {
   const styles = placements[placement]
+  const overlayRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!open) return
+    const overlay = overlayRef.current
+    if (!open || !overlay) return
     const previouslyFocused = document.activeElement as HTMLElement | null
-    const appRoot = document.getElementById(APP_ROOT_ID)
     const { overflow } = document.body.style
 
-    appRoot?.setAttribute('inert', '')
+    const close = pushDialog(overlay)
     document.body.style.overflow = 'hidden'
-    panelRef.current?.focus()
+    const firstFocus = initialFocus?.current ?? panelRef.current
+    firstFocus?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && isTopDialog(overlay)) onClose()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
-      appRoot?.removeAttribute('inert')
+      const beneath = close()
       document.body.style.overflow = overflow
-      const target = previouslyFocused?.isConnected ? previouslyFocused : focusFallback()
+      const target = previouslyFocused?.isConnected
+        ? previouslyFocused
+        : (beneath?.querySelector<HTMLElement>('[aria-modal="true"]') ?? focusFallback())
       target?.focus()
     }
-  }, [open, onClose])
+  }, [open, onClose, initialFocus])
 
   return createPortal(
     <AnimatePresence>
       {open && (
         <m.div
+          ref={overlayRef}
           // `w-screen`: also cover the scrollbar gutter the page reserves (`scrollbar-gutter: stable`).
           className={cn('fixed inset-0 z-50 flex w-screen', styles.overlay)}
           initial={{ opacity: 0 }}
@@ -82,9 +107,10 @@ export function Dialog({ open, onClose, labelledBy, placement = 'center', childr
           <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
           <m.div
             ref={panelRef}
-            role="dialog"
+            role={role}
             aria-modal="true"
             aria-labelledby={labelledBy}
+            aria-describedby={describedBy}
             tabIndex={-1}
             className={cn('relative overflow-y-auto border-input bg-card shadow-2xl focus:outline-none', styles.panel)}
             initial={styles.motion.hidden}

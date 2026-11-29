@@ -116,6 +116,7 @@ A code review of the full PR stack found three more accessibility issues. All ar
 - Interactive controls are at least 36 px (44 px on touch screens through `pointer-coarse:`). This exceeds WCAG 2.2's 24 px minimum (2.5.8) and meets the 44 px AAA target on touch.
 - Announce asynchronous results with `announce()`. Report failures with `showError()`. Global live regions must live outside the app root, which dialogs make inert.
 - When an interaction can remove the focused element, move focus somewhere sensible (see `useFocusRecovery` in the game grid).
+- Ask with `ConfirmDialog` (an `alertdialog` with focus on Cancel), never `window.confirm`, `alert` or `prompt`. Dialogs stack: the one beneath becomes `inert` and gets focus back when the top one closes.
 - Every new page or dialog gets an `expectAccessible(page)` check in its `*.e2e.ts`.
 - New colours get a value in **both** themes (`@theme` for dark, `:root[data-theme='light']` for light) **and** in high contrast (`:root[data-contrast='more']` and `:root[data-theme='light'][data-contrast='more']`, 7:1 for text), each measured and added to the tables above.
 - Size text and spacing in `rem`, so the text-size setting scales them. Don't fix heights on text containers, so wider text spacing can't clip text.

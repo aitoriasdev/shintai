@@ -21,6 +21,7 @@ export const enGB = {
     loading: 'Loading',
     close: 'Close',
     dismiss: 'Dismiss',
+    cancel: 'Cancel',
   },
   header: {
     nav: 'Main',
@@ -255,7 +256,11 @@ export const enGB = {
   details: {
     addToLibrary: 'Add to library',
     removeFromLibrary: 'Remove from library',
-    confirmRemove: (title: string) => `Remove “${title}” from your library? Its score and status will be lost.`,
+    confirmRemove: {
+      title: (title: string) => `Remove “${title}” from your library?`,
+      description: 'Its score and status will be lost.',
+      action: 'Remove',
+    },
     clear: 'Clear',
     clearTarget: 'score',
     loading: 'Loading details',
