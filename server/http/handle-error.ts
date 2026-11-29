@@ -7,7 +7,8 @@ import { blankProblem, ProblemError, problemResponse, typedProblem } from './pro
 /** `app.onError`: every error becomes RFC 9457 Problem Details (application/problem+json). */
 export function handleError(error: Error, c: Context) {
   const instance = c.req.path
-  if (error instanceof ProblemError) return problemResponse(c, typedProblem(error.slug, instance, { detail: error.detail, errors: error.errors }))
+  if (error instanceof ProblemError)
+    return problemResponse(c, typedProblem(error.slug, instance, { detail: error.detail, errors: error.errors }))
   if (error instanceof GameNotFoundError) return problemResponse(c, typedProblem('game-not-found', instance, { detail: error.message }))
   if (error instanceof UpstreamError) {
     // Upstream details go to the server log only.

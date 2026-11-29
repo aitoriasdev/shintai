@@ -23,9 +23,7 @@ const details: GameDetails = {
 }
 
 it('shows game details, personal controls and facts', async () => {
-  vi.spyOn(window, 'fetch').mockImplementation(
-    fakeApi(({ url }) => Response.json(url.pathname.startsWith('/api/games/') ? details : [])),
-  )
+  vi.spyOn(window, 'fetch').mockImplementation(fakeApi(({ url }) => Response.json(url.pathname.startsWith('/api/games/') ? details : [])))
   const onClose = vi.fn()
   const screen = await renderWithProviders(<GameDetailsDialog game={makeGame()} onClose={onClose} />)
 
@@ -52,9 +50,7 @@ it('shows game details, personal controls and facts', async () => {
 
 it('shows the release date in the UI language, not as English Wikipedia text', async () => {
   setLocale('es-ES')
-  vi.spyOn(window, 'fetch').mockImplementation(
-    fakeApi(({ url }) => Response.json(url.pathname.startsWith('/api/games/') ? details : [])),
-  )
+  vi.spyOn(window, 'fetch').mockImplementation(fakeApi(({ url }) => Response.json(url.pathname.startsWith('/api/games/') ? details : [])))
   const screen = await renderWithProviders(<GameDetailsDialog game={makeGame()} onClose={vi.fn()} />)
 
   const date = screen.getByText('25 de enero de 2018')
@@ -65,9 +61,7 @@ it('shows the release date in the UI language, not as English Wikipedia text', a
 
 it('offers a retry when details fail to load', async () => {
   vi.spyOn(window, 'fetch').mockImplementation(
-    fakeApi(({ url }) =>
-      url.pathname.startsWith('/api/games/') ? problemResponse('upstream-unavailable') : Response.json([]),
-    ),
+    fakeApi(({ url }) => (url.pathname.startsWith('/api/games/') ? problemResponse('upstream-unavailable') : Response.json([]))),
   )
   const screen = await renderWithProviders(<GameDetailsDialog game={makeGame()} onClose={vi.fn()} />)
   await expect.element(screen.getByRole('alert').getByText('Wikipedia is unavailable right now', { exact: false })).toBeVisible()

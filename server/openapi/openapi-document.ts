@@ -1,7 +1,14 @@
 import { COVER_HOSTS, coverQuerySchema } from '@contracts/cover'
 import { gameDetailsSchema, gameSearchPageSchema, gameSearchQuerySchema, gameSummarySchema } from '@contracts/game'
 import { entryPatchSchema, importResultSchema, libraryBackupSchema, libraryEntrySchema, upsertEntrySchema } from '@contracts/library'
-import { PROBLEM_CONTENT_TYPE, PROBLEM_TYPE_BASE, PROBLEM_TYPES, type ProblemSlug, problemFieldErrorSchema, problemSchema } from '@contracts/problem'
+import {
+  PROBLEM_CONTENT_TYPE,
+  PROBLEM_TYPE_BASE,
+  PROBLEM_TYPES,
+  type ProblemSlug,
+  problemFieldErrorSchema,
+  problemSchema,
+} from '@contracts/problem'
 import { z } from 'zod'
 
 /**
@@ -32,9 +39,7 @@ type JsonSchema = Record<string, unknown>
 function componentSchemas(): Record<string, JsonSchema> {
   // Input form: request bodies are described as clients send them (defaults applied by the API are optional).
   const { schemas } = z.toJSONSchema(registry, { io: 'input', uri: (id) => `#/components/schemas/${id}` })
-  return Object.fromEntries(
-    Object.entries(schemas).map(([id, { $schema: _schema, $id: _id, ...schema }]) => [id, schema as JsonSchema]),
-  )
+  return Object.fromEntries(Object.entries(schemas).map(([id, { $schema: _schema, $id: _id, ...schema }]) => [id, schema as JsonSchema]))
 }
 
 const ref = (name: ComponentName) => ({ $ref: `#/components/schemas/${name}` })
@@ -105,7 +110,10 @@ export function createOpenApiDocument(version: string) {
           operationId: 'getHealth',
           summary: 'Check that the API is running',
           responses: {
-            '200': { description: 'The API is up.', content: json({ type: 'object', properties: { status: { const: 'ok' } }, required: ['status'] }) },
+            '200': {
+              description: 'The API is up.',
+              content: json({ type: 'object', properties: { status: { const: 'ok' } }, required: ['status'] }),
+            },
             ...problems(...GUARD_READ),
           },
         },
@@ -159,8 +167,20 @@ export function createOpenApiDocument(version: string) {
           summary: 'Get a game’s article intro and facts',
           description: 'Cached in SQLite for 30 days.',
           parameters: [
-            { name: 'pageId', in: 'path', required: true, description: 'English Wikipedia page id.', schema: { type: 'integer', minimum: 1 } },
-            { name: 'qid', in: 'query', required: false, description: 'Wikidata Q-id, for the structured facts.', schema: { type: 'string' } },
+            {
+              name: 'pageId',
+              in: 'path',
+              required: true,
+              description: 'English Wikipedia page id.',
+              schema: { type: 'integer', minimum: 1 },
+            },
+            {
+              name: 'qid',
+              in: 'query',
+              required: false,
+              description: 'Wikidata Q-id, for the structured facts.',
+              schema: { type: 'string' },
+            },
           ],
           responses: {
             '200': { description: 'The game’s details.', content: json(ref('GameDetails')) },

@@ -51,7 +51,10 @@ describe('toGameSummary', () => {
 })
 
 it('sortByRank orders pages by search index', () => {
-  const pages = [{ pageid: 2, title: 'b', index: 2 }, { pageid: 1, title: 'a', index: 1 }]
+  const pages = [
+    { pageid: 2, title: 'b', index: 2 },
+    { pageid: 1, title: 'a', index: 1 },
+  ]
   expect(sortByRank(pages).map((p) => p.title)).toEqual(['a', 'b'])
 })
 

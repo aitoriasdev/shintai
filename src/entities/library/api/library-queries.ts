@@ -69,7 +69,10 @@ function recompute(queryClient: QueryClient, settled: MutationContext | undefine
     .findAll({ mutationKey: LIBRARY_KEY, status: 'pending' })
     .map((mutation) => mutation.state.context as MutationContext | undefined)
     .filter((context): context is MutationContext => context !== undefined && context !== settled)
-  queryClient.setQueryData(LIBRARY_KEY, pending.reduce((entries, { change }) => applyChange(entries, change), confirmed))
+  queryClient.setQueryData(
+    LIBRARY_KEY,
+    pending.reduce((entries, { change }) => applyChange(entries, change), confirmed),
+  )
 }
 
 function confirm(queryClient: QueryClient, update: (confirmed: LibraryEntry[]) => LibraryEntry[]) {

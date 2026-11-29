@@ -36,7 +36,9 @@ describe('apiRequest', () => {
 
   it('uses the problem title when there is no detail, and has no slug for about:blank', async () => {
     const body = { type: 'about:blank', status: 404, title: 'Not Found' }
-    vi.spyOn(window, 'fetch').mockResolvedValue(Response.json(body, { status: 404, headers: { 'Content-Type': 'application/problem+json' } }))
+    vi.spyOn(window, 'fetch').mockResolvedValue(
+      Response.json(body, { status: 404, headers: { 'Content-Type': 'application/problem+json' } }),
+    )
     const error = await apiRequest('/api/x').catch((e: unknown) => e)
     expect(error).toMatchObject({ message: 'Not Found', slug: null, problem: body })
   })

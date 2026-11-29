@@ -25,7 +25,8 @@ export function BackupActions() {
     onError: (error) => {
       if (error instanceof BackupFileError) setMessage(error.message)
       // The library store validates every entry; the import is all or nothing.
-      else if (error instanceof InvalidBackupError || (error instanceof ApiError && error.slug === 'validation-failed')) setMessage(t.backup.invalidEntries)
+      else if (error instanceof InvalidBackupError || (error instanceof ApiError && error.slug === 'validation-failed'))
+        setMessage(t.backup.invalidEntries)
       else setMessage(describeError(error, t))
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: libraryQueries.list().queryKey }),
@@ -44,7 +45,12 @@ export function BackupActions() {
         {t.backup.export}
         <span className="sr-only"> {t.backup.target}</span>
       </Button>
-      <Button variant="outline" className="rounded-full pointer-coarse:h-11" onClick={() => inputRef.current?.click()} disabled={restore.isPending}>
+      <Button
+        variant="outline"
+        className="rounded-full pointer-coarse:h-11"
+        onClick={() => inputRef.current?.click()}
+        disabled={restore.isPending}
+      >
         <Upload aria-hidden="true" />
         {t.backup.import}
         <span className="sr-only"> {t.backup.target}</span>

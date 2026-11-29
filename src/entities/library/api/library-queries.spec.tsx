@@ -43,7 +43,9 @@ it('applies upserts optimistically and rolls back on failure', async () => {
   rejectPut?.()
   await vi.waitFor(() => expect(screen.queryClient.getQueryData<LibraryEntry[]>(['library'])?.[0].favorite).toBe(false))
   // 3.3.1: the failure is reported visibly and to assistive tech.
-  await expect.element(screen.getByRole('alert')).toHaveTextContent('Could not save your change, so it was undone. Is the Shintai API running?')
+  await expect
+    .element(screen.getByRole('alert'))
+    .toHaveTextContent('Could not save your change, so it was undone. Is the Shintai API running?')
 })
 
 function RapidScorer() {

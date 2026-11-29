@@ -30,7 +30,9 @@ it('browses notable games and filters by year', async () => {
 })
 
 it('shows an empty state when nothing matches', async () => {
-  vi.spyOn(window, 'fetch').mockImplementation(fakeApi(({ url }) => Response.json(url.pathname === '/api/library' ? [] : { games: [], nextOffset: null })))
+  vi.spyOn(window, 'fetch').mockImplementation(
+    fakeApi(({ url }) => Response.json(url.pathname === '/api/library' ? [] : { games: [], nextOffset: null })),
+  )
   const screen = await renderWithProviders(<DiscoverPage query="zzzz" onOpen={vi.fn()} />)
   await expect.element(screen.getByRole('heading', { name: 'No games found' })).toBeVisible()
 })

@@ -42,7 +42,9 @@ describe('GameCatalogService.getDetails', () => {
   })
 
   it('still resolves without caching when Wikidata fails', async () => {
-    const { service, fetchFn } = setup((url) => (url.hostname.includes('wikidata') ? new Response('', { status: 500 }) : Response.json(article)))
+    const { service, fetchFn } = setup((url) =>
+      url.hostname.includes('wikidata') ? new Response('', { status: 500 }) : Response.json(article),
+    )
     const details = await service.getDetails(10, 'Q1')
     expect(details.extract).toBe('Intro.')
     expect(details.platforms).toEqual([])

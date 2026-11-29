@@ -56,7 +56,12 @@ export function GameDetailsBody({ game, titleId }: { game: GameSummary; titleId:
           <div role="status" className="space-y-2">
             <span className="sr-only">{t.details.loading}…</span>
             {[100, 95, 88, 60].map((width) => (
-              <div key={width} aria-hidden="true" className="h-3.5 animate-pulse rounded bg-muted motion-reduce:animate-none" style={{ width: `${width}%` }} />
+              <div
+                key={width}
+                aria-hidden="true"
+                className="h-3.5 animate-pulse rounded bg-muted motion-reduce:animate-none"
+                style={{ width: `${width}%` }}
+              />
             ))}
           </div>
         )}
@@ -75,7 +80,11 @@ export function GameDetailsBody({ game, titleId }: { game: GameSummary; titleId:
             {details.data.extract && (
               <section className="space-y-2">
                 <h3 className="sr-only">{t.details.about}</h3>
-                <p id={extractId} lang={WIKIPEDIA_LANG} className={cn('text-sm leading-relaxed whitespace-pre-line text-foreground', !expanded && 'line-clamp-6')}>
+                <p
+                  id={extractId}
+                  lang={WIKIPEDIA_LANG}
+                  className={cn('text-sm leading-relaxed whitespace-pre-line text-foreground', !expanded && 'line-clamp-6')}
+                >
                   {details.data.extract}
                 </p>
                 <button
