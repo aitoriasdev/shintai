@@ -1,9 +1,9 @@
 import type { GameSort, GameSummary } from '@contracts/game'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { SearchX, WifiOff } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { gameQueries } from '@/entities/game/api/game-queries'
-import { type CatalogFilters, DEFAULT_GAME_SORT, NO_CATALOG_FILTERS } from '@/entities/game/model/game-search-params'
+import { type CatalogFilters, NO_CATALOG_FILTERS } from '@/entities/game/model/game-search-params'
 import { ActiveFilterChips } from './active-filter-chips'
 import { CatalogToolbar } from './catalog-toolbar'
 import { describeError } from '@/shared/i18n/describe-error'
@@ -15,6 +15,7 @@ import { EmptyState } from '@/shared/ui/empty-state'
 import { GameGrid } from '@/widgets/game-grid/ui/game-grid'
 import { GameGridSkeleton } from '@/widgets/game-grid/ui/game-grid-skeleton'
 import { discoverHeading } from '../lib/discover-heading'
+import { useDiscoverUrlState } from '../lib/use-discover-url-state'
 import { useSkipEmptyPages } from '../lib/use-skip-empty-pages'
 
 interface DiscoverPageProps {
@@ -25,8 +26,11 @@ interface DiscoverPageProps {
 
 export function DiscoverPage({ query, onOpen }: DiscoverPageProps) {
   const { t } = useI18n()
-  const [sort, setSort] = useState<GameSort>(DEFAULT_GAME_SORT)
-  const [filters, setFilters] = useState<CatalogFilters>(NO_CATALOG_FILTERS)
+  // Sort and filters live in the URL hash (`#discover?sort=newest&platform=switch`): bookmarkable, shareable, and
+  // undone by the back button.
+  const [{ sort, filters }, setDiscover] = useDiscoverUrlState()
+  const setSort = (next: GameSort) => setDiscover({ sort: next, filters })
+  const setFilters = (next: CatalogFilters) => setDiscover({ sort, filters: next })
   const text = query.trim()
   const search = useInfiniteQuery(gameQueries.search({ text, sort, ...filters }))
 

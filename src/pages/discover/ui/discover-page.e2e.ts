@@ -48,6 +48,26 @@ test('sorts the catalog and filters it from the drawer', async ({ page }) => {
   await expect(titles).toHaveCount(3)
 })
 
+test('keeps the sort and filters in the URL: reload, back button and shared links', async ({ page }) => {
+  await page.getByRole('combobox', { name: 'Sort by' }).selectOption('Title, Z to A')
+  await page.getByRole('button', { name: 'Filters' }).click()
+  await page.getByRole('combobox', { name: 'Platform' }).selectOption('Nintendo Switch')
+  await page.getByRole('button', { name: 'Show games' }).click()
+  await expect(page).toHaveURL(/#discover\?sort=title-desc&platform=switch$/)
+
+  await page.reload()
+  await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveValue('title-desc')
+  await expect(page.getByRole('region', { name: 'Games' }).getByRole('heading', { level: 2 })).toHaveText(['Hades', 'Celeste'])
+
+  await page.goBack()
+  await expect(page).toHaveURL(/#discover\?sort=title-desc$/)
+  await expect(page.getByRole('button', { name: 'Filters' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Games' }).getByRole('heading', { level: 2 })).toHaveCount(3)
+
+  await page.goto('/#discover?year=2020')
+  await expect(page.getByRole('heading', { level: 1, name: 'Notable games of 2020' })).toBeVisible()
+})
+
 test('the filter drawer fits a 320 px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.getByRole('button', { name: 'Filters' }).click()

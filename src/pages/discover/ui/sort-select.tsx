@@ -2,8 +2,7 @@ import type { GameSort } from '@contracts/game'
 import { useId } from 'react'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import { NativeSelect } from '@/shared/ui/native-select'
-
-const SORTS = ['relevance', 'title-asc', 'title-desc', 'newest', 'oldest'] as const satisfies readonly GameSort[]
+import { CATALOG_SORTS, isCatalogSort } from '../model/catalog-sorts'
 
 interface SortSelectProps {
   value: GameSort
@@ -24,10 +23,10 @@ export function SortSelect({ value, onChange, searching }: SortSelectProps) {
       <NativeSelect
         id={id}
         value={value}
-        onChange={(event) => onChange(SORTS.find((sort) => sort === event.target.value) ?? 'relevance')}
+        onChange={(event) => onChange(isCatalogSort(event.target.value) ? event.target.value : 'relevance')}
         className="rounded-full bg-card text-foreground pointer-coarse:h-11"
       >
-        {SORTS.map((sort) => (
+        {CATALOG_SORTS.map((sort) => (
           <option key={sort} value={sort}>
             {sort === 'relevance' && searching ? t.catalogFilters.bestMatch : t.catalogFilters.sorts[sort]}
           </option>
