@@ -10,6 +10,7 @@ import { describeError } from '@/shared/i18n/describe-error'
 import { useI18n } from '@/shared/i18n/use-i18n'
 import { cn } from 'cn'
 import { WIKIPEDIA_LANG } from '../lib/wikipedia-lang'
+import { GameDetailsSkeleton } from './game-details-skeleton'
 import { GameFacts } from './game-facts'
 import { LibraryButton } from './library-button'
 import { ScorePicker } from './score-picker'
@@ -52,19 +53,7 @@ export function GameDetailsBody({ game, titleId }: { game: GameSummary; titleId:
 
         <ScorePicker game={game} />
 
-        {details.isPending && (
-          <div role="status" className="space-y-2">
-            <span className="sr-only">{t.details.loading}…</span>
-            {[100, 95, 88, 60].map((width) => (
-              <div
-                key={width}
-                aria-hidden="true"
-                className="h-3.5 animate-pulse rounded bg-muted motion-reduce:animate-none"
-                style={{ width: `${width}%` }}
-              />
-            ))}
-          </div>
-        )}
+        {details.isPending && <GameDetailsSkeleton />}
 
         {details.isError && (
           <p role="alert" className="text-sm text-destructive">
